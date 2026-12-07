@@ -33,26 +33,46 @@ const ESTACIONES: Record<
   },
   abundancia: {
     titulo: 'Estación 5 · Creando un Espacio de Abundancia',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/4f387d8ab39f4bf89c290aca5787a6744bb256b887804141cf406b689a823bca.jpg',
+      alt: 'Acuarela de una persona adulta y un niño observando juntos una suculenta en una maceta',
+    },
     texto:
       'Tienes más recursos internos de los que crees, pero el ruido diario no te deja verlos. Crear espacio físico, emocional y mental es criar desde la abundancia, no desde la carencia.',
   },
   bendiciones: {
     titulo: 'Estación 6 · Reconociendo las Bendiciones Ocultas',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/42f47093582f22df758e382afea7cc58200e76917010da11e133cab66ef704a2.jpg',
+      alt: 'Acuarela de una persona adulta que abraza a un niño frente a un horizonte al atardecer',
+    },
     texto:
       'Ya tienes una mirada capaz de encontrar aprendizaje incluso en lo difícil. El siguiente paso es sostener esa mirada también en los días más duros.',
   },
   intuicion: {
     titulo: 'Estación 7 · El Poder de la Intuición',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/ca60914147e23545d27cbded5db7efbb40d91ac08cdcfd149f8fdb2087fe5ecd.jpg',
+      alt: 'Acuarela simbólica de una figura con una mano sobre el pecho y trazos dorados que irradian',
+    },
     texto:
       'Tienes una intuición que empieza a hablarte, pero todavía dudas de ella. Aprender a escucharla te permitirá criar con más presencia y menos ansiedad por la perfección.',
   },
   compasion: {
     titulo: 'Estación 8 · Cultivando la Compasión Hacia Uno Mismo',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/7370a05ee4104c4b6433a7586159a21a0149566e27ea22876d1328a7988dc40f.jpg',
+      alt: 'Acuarela de una persona adulta que abraza con ternura a un niño al atardecer',
+    },
     texto:
       'Eres mucho más duro/a contigo mismo/a de lo que serías con otra persona en tu misma situación. Tratarte con la compasión que le das a tus hijos es el cambio más urgente que necesitas hoy.',
   },
   presente: {
     titulo: 'Estación 9 · Conectando con el Momento Presente',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/3adc7a4a757ef7fd3e8e1ea66d471e004b23487e8f02ddca851d3af90e784df1.jpg',
+      alt: 'Acuarela de un niño que observa una mariposa mientras una persona adulta lo acompaña en un sendero',
+    },
     texto:
       'Vives entre el pasado y la preocupación por el futuro, y eso te roba los pequeños momentos presentes con tus hijos. Volver al aquí y ahora puede devolverte la paz que sientes que te falta.',
   },
@@ -173,16 +193,19 @@ function StationIllustration({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <img
-      src={src}
-      alt={alt}
-      width="928"
-      height="696"
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className="relative mb-5 aspect-[4/3] w-full rounded-[20px] object-cover"
-    />
+    <div className="relative mb-5 w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22]">
+      <img
+        src={src}
+        alt={alt}
+        width="928"
+        height="1160"
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className="block h-auto w-full object-contain"
+        style={{ aspectRatio: '4 / 5' }}
+      />
+    </div>
   );
 }
 
