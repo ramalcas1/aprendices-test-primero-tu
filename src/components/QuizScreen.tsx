@@ -31,10 +31,6 @@ const QUESTIONS: Question[] = [
       '¿Qué pasa en tu interior cuando tus hijos se desbordan con una rabieta o un llanto intenso?',
     opciones: [
       {
-        texto: 'Me desbordo yo también: me sale enojo, gritos o impaciencia que no reconozco.',
-        categoria: 'nino_interior',
-      },
-      {
         texto: 'Me paralizo o me alejo emocionalmente, sin saber cómo contenerlo.',
         categoria: 'nino_interior',
       },
@@ -42,6 +38,10 @@ const QUESTIONS: Question[] = [
       {
         texto: 'Siento que puedo sostenerlo con calma la mayoría de las veces.',
         categoria: 'presente',
+      },
+      {
+        texto: 'Me desbordo yo también: me sale enojo, gritos o impaciencia que no reconozco.',
+        categoria: 'nino_interior',
       },
     ],
   },
@@ -51,20 +51,20 @@ const QUESTIONS: Question[] = [
     texto: '¿Cómo notas que manejas tu atención y el estrés a lo largo de la semana?',
     opciones: [
       {
-        texto: 'Siento que vivo en piloto automático: reacciono más de lo que elijo.',
-        categoria: 'presente',
-      },
-      {
         texto: 'Acumulo estrés durante la semana y exploto en los momentos menos indicados.',
         categoria: 'emociones',
       },
       {
-        texto: 'Intento estar presente, pero las distracciones y la rutina me ganan seguido.',
+        texto: 'Tengo momentos de verdadera conexión y calma con mis hijos.',
+        categoria: 'abundancia',
+      },
+      {
+        texto: 'Siento que vivo en piloto automático: reacciono más de lo que elijo.',
         categoria: 'presente',
       },
       {
-        texto: 'Tengo momentos de verdadera conexión y calma con mis hijos.',
-        categoria: 'abundancia',
+        texto: 'Intento estar presente, pero las distracciones y la rutina me ganan seguido.',
+        categoria: 'presente',
       },
     ],
   },
@@ -75,20 +75,20 @@ const QUESTIONS: Question[] = [
       'Cuando cometes un error en la crianza (como perder la paciencia), ¿cómo te tratas después?',
     opciones: [
       {
-        texto: 'Soy muy duro/a conmigo mismo/a, me juzgo y me repito que no soy suficiente.',
-        categoria: 'compasion',
+        texto: 'Logro verlo como aprendizaje y seguir adelante con amabilidad hacia mí.',
+        categoria: 'intuicion',
       },
       {
         texto: 'Me siento culpable por horas, aunque trato de disimularlo.',
         categoria: 'compasion',
       },
       {
-        texto: 'Reconozco el error, pero me cuesta perdonarme del todo.',
-        categoria: 'heridas',
+        texto: 'Soy muy duro/a conmigo mismo/a, me juzgo y me repito que no soy suficiente.',
+        categoria: 'compasion',
       },
       {
-        texto: 'Logro verlo como aprendizaje y seguir adelante con amabilidad hacia mí.',
-        categoria: 'intuicion',
+        texto: 'Reconozco el error, pero me cuesta perdonarme del todo.',
+        categoria: 'heridas',
       },
     ],
   },
@@ -99,20 +99,20 @@ const QUESTIONS: Question[] = [
       "¿Qué tan fácil te resulta soltar el control de cómo 'deberían' ser las cosas en casa y confiar en tu intuición?",
     opciones: [
       {
-        texto: 'Casi nada: necesito que todo salga como lo planeé o me angustio.',
-        categoria: 'proceso',
-      },
-      {
         texto: 'Me cuesta, siento que si suelto el control algo va a salir mal.',
         categoria: 'proceso',
       },
       {
-        texto: 'A veces logro confiar, pero me cuesta sostenerlo en el día a día.',
-        categoria: 'intuicion',
+        texto: 'Casi nada: necesito que todo salga como lo planeé o me angustio.',
+        categoria: 'proceso',
       },
       {
         texto: 'Cada vez confío más en mi intuición y en que las cosas se acomodan.',
         categoria: 'bendiciones',
+      },
+      {
+        texto: 'A veces logro confiar, pero me cuesta sostenerlo en el día a día.',
+        categoria: 'intuicion',
       },
     ],
   },
@@ -123,16 +123,16 @@ const QUESTIONS: Question[] = [
       'Cuando pierdes la calma con tus hijos y el momento difícil ya pasó, ¿qué suele ocurrir después?',
     opciones: [
       {
-        texto: 'Pierdo la calma seguido y me cuesta reparar después: la tensión queda flotando en casa.',
-        categoria: 'pausa_reparacion',
-      },
-      {
         texto: 'Me quedo con culpa por horas, sin saber cómo reparar el vínculo con mis hijos.',
         categoria: 'pausa_reparacion',
       },
       {
         texto: 'A veces imagino cómo sería criar con más calma, pero no sé cómo llegar ahí.',
         categoria: 'futuro',
+      },
+      {
+        texto: 'Pierdo la calma seguido y me cuesta reparar después: la tensión queda flotando en casa.',
+        categoria: 'pausa_reparacion',
       },
       {
         texto: 'Tengo clara la persona que quiero ser, y practico pequeños gestos para parecerme a ella.',
@@ -459,7 +459,7 @@ export default function QuizScreen() {
           </div>
           <div
             role="progressbar"
-            aria-label="Progreso del diagnóstico"
+            aria-label="Progreso del test"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}

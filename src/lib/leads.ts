@@ -17,6 +17,10 @@ export interface LeadInput {
   stationName?: string;
   /** Texto del diagnóstico personalizado que se mostró en pantalla. */
   diagnosis?: string;
+  /** Reto de hoy de la estación, para incluirlo en el correo automático. */
+  reto?: string;
+  /** WhatsApp que dejó la persona, si quiso compartirlo. */
+  whatsapp?: string;
 }
 
 /**
@@ -33,6 +37,8 @@ function sendToAppsScript(input: LeadInput): void {
       correo: input.email,
       estacion: input.stationName ?? input.station,
       diagnostico: input.diagnosis ?? '',
+      reto: input.reto ?? '',
+      whatsapp: input.whatsapp ?? '',
     });
 
     // Disparar el envío antes de continuar hacia la oferta; Apps Script recibe

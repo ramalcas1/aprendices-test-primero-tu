@@ -80,7 +80,53 @@ const ESTACIONES: Record<
 
 const FRASE_ANCLA = 'No vienes a ser perfecto. Vienes a ser aprendiz.';
 const ENLACE_HOTMART = 'https://pay.hotmart.com/F108620230F';
-const ENLACE_WHATSAPP = 'https://wa.me/573053708446';
+// Número de contacto: el botón abre WhatsApp con el mensaje ya escrito.
+const WHATSAPP_NUMERO = '573053708446';
+
+/**
+ * Orden de las 11 estaciones: define el número que se muestra y qué reto le toca a cada persona.
+ */
+const ORDEN_ESTACIONES: string[] = [
+  'nino_interior',
+  'emociones',
+  'heridas',
+  'proceso',
+  'abundancia',
+  'bendiciones',
+  'intuicion',
+  'compasion',
+  'presente',
+  'futuro',
+  'pausa_reparacion',
+];
+
+/**
+ * Reto de hoy de cada una de las 11 estaciones, tomado literalmente del audiolibro oficial.
+ */
+const RETOS: Record<string, string> = {
+  nino_interior:
+    "La próxima vez que sientas que la paciencia se te agota y estés a punto de estallar ante una rabieta o un conflicto con tus hijos, haz una pausa de tres segundos antes de hablar. En ese silencio, pregúntate: ¿Le estoy respondiendo al niño que tengo en frente, o al niño asustado que vive en mí? Deja que esa pregunta te devuelva al centro.",
+  emociones:
+    "La próxima vez que notes que se desata una tormenta emocional en casa, antes de corregir, ordenar o pedir silencio, vas a nombrar la emoción en voz baja o alta con total neutralidad: 'Veo que estás muy enojado', o 'Siento que esto te frustró muchísimo'. No intentes solucionar el problema de inmediato; solo valida lo que ocurre.",
+  heridas:
+    "Hoy, cuando reconozcas que una situación cotidiana te ha picado una vieja herida o te ha hecho reaccionar con un peso desproporcionado, detente un minuto a solas. Escribe en un papel o di en voz alta qué fue lo que realmente dolió de ese recuerdo, y agradécete a ti mismo por haber sobrevivido a aquello.",
+  proceso:
+    "Hoy, ante esa situación que te genera mayor ansiedad o resistencia en casa, levanta las manos en un gesto simbólico de entrega. Di en voz alta: 'Esto lo suelto, confío en el proceso'. Permítete dejar de empujar la realidad por un día.",
+  abundancia:
+    "Hoy, antes de que termine el día, identifica tres cosas pequeñas y cotidianas en tu hogar que suelan pasar desapercibidas pero que representan riqueza real (un plato caliente, una risa compartida, el silencio de la noche, un abrazo sincero). Dilas en voz alta o anótalas en un papel.",
+  bendiciones:
+    "Hoy toma una situación difícil o un momento de fricción con tus hijos que todavía te cause malestar. Mírala de frente y escribe o di en voz alta una sola respuesta: ¿Qué aprendizaje invisible o qué regalo oculto me trajo esta situación?",
+  intuicion:
+    "Hoy, ante una decisión pequeña o un momento de duda, detente antes de pedir opiniones externas. Haz tres respiraciones profundas y pregúntate: ¿Qué me dice mi primera corazonada? Atrévete a seguir esa intuición.",
+  compasion:
+    "Hoy, la primera vez que notes que te atrapa la culpa o que te criticas con dureza por un error cometido en casa, detente de inmediato. Cambia esa voz interna por la frase exacta que le dirías a un amigo muy querido si estuviera pasando por tu misma situación.",
+  presente:
+    "Hoy, al menos tres veces durante el día, haz una pausa de diez segundos sin importar lo que estés haciendo. Usa tus sentidos: nombra mentalmente una cosa que puedas ver con detalle, un sonido sutil que puedas escuchar a lo lejos, y la textura de la superficie que tocan tus manos.",
+  futuro:
+    "Elige un solo gesto que tu yo del futuro haría y que tú también puedas empezar hoy: respirar tres veces antes de responder, hablarles a la altura de sus ojos, o cerrar el día con un abrazo. Escríbelo y pégalo donde lo veas todos los días.",
+  pausa_reparacion:
+    "Elige una situación que suele sacarte de quicio y prepara tu pausa con antelación: ¿qué vas a nombrar, dónde la vas a ubicar, cómo vas a exhalar? Y si hoy ya perdiste la calma, repárala: acércate, ponte a su altura y dile 'me alteré, y no fue tu culpa'.",
+};
 
 function calcularGanadora(respuestas: string[]): string | null {
   const puntos: Record<string, number> = {};
@@ -156,12 +202,23 @@ export default function ResultScreen() {
   // Nombre de la estación sin el prefijo ("Estación 1 · ") para el registro del lead.
   const estacionNombre = estacion ? estacion.titulo.split('·').slice(1).join('·').trim() || estacion.titulo : '';
 
+  // Número de la estación (1 a 11) y su reto de hoy, tomado del audiolibro oficial.
+  const numeroEstacion = ORDEN_ESTACIONES.indexOf(estacionId) + 1;
+  const reto = RETOS[estacionId] ?? '';
+
+  // El botón de WhatsApp abre el chat con el mensaje ya escrito y la estación de esta persona.
+  const enlaceWhatsApp = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(
+    `Hola, hice el test y mi estación es la ${numeroEstacion}`,
+  )}`;
+
   // Enviamos el lead una sola vez, aunque se pulse el formulario y luego el botón de la oferta.
   const yaEnviado = useRef(false);
 
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
-  const [errores, setErrores] = useState<{ nombre?: string; correo?: string }>({});
+  const [whatsapp, setWhatsapp] = useState('');
+  const [acepto, setAcepto] = useState(false);
+  const [errores, setErrores] = useState<{ nombre?: string; correo?: string; acepto?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
@@ -187,6 +244,8 @@ export default function ResultScreen() {
       station: estacionId,
       stationName: estacionNombre,
       diagnosis: estacion?.texto ?? '',
+      reto,
+      whatsapp: whatsapp.trim(),
     });
   }
 
@@ -202,9 +261,13 @@ export default function ResultScreen() {
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const nuevos = { nombre: validarNombre(nombre), correo: validarCorreo(correo) };
+    const nuevos = {
+      nombre: validarNombre(nombre),
+      correo: validarCorreo(correo),
+      acepto: acepto ? undefined : 'Necesitamos tu consentimiento para poder enviarte tu resultado y tu audio.',
+    };
     setErrores(nuevos);
-    if (nuevos.nombre || nuevos.correo) {
+    if (nuevos.nombre || nuevos.correo || nuevos.acepto) {
       toast.error('Revisa los campos marcados e inténtalo otra vez.');
       return;
     }
@@ -255,7 +318,7 @@ export default function ResultScreen() {
   return (
     <Shell>
       <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#6B5D4C] dark:text-[#C9BBA6]">
-        TU DIAGNÓSTICO
+        TU RESULTADO
       </p>
 
       <section className={`${CARD} mt-3`}>
@@ -272,36 +335,19 @@ export default function ResultScreen() {
         <p className={`relative mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
       </section>
 
+      <p className={`mt-3 px-1 text-sm leading-relaxed ${MUTED}`}>
+        Este test es una guía de crecimiento personal y no sustituye la atención de un profesional.
+      </p>
+
       <blockquote className="mt-6 rounded-r-[24px] rounded-l-md border-l-4 border-[#B2572B] bg-[#FFFDF8] py-5 pr-5 pl-5 shadow-[0_10px_26px_-22px_rgba(59,47,35,0.5)] dark:bg-[#2A231A]">
         <p className="font-serif text-lg font-bold italic leading-snug text-[#3B2F23] dark:text-[#FAF3E6]">
           «{estacion.frase_ancla ?? FRASE_ANCLA}»
         </p>
       </blockquote>
 
-      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">
-        <p className="font-serif text-lg font-bold leading-snug">
-          Transita las 11 estaciones completas con ejercicios prácticos y audios cortos para llevar en el bolsillo
-          en nuestra experiencia «Primero Tú».
-        </p>
-        <a
-          href={ENLACE_HOTMART}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={alPulsarHotmart}
-          className={`${BUTTON} ${FOCUS} mt-5 bg-[#C79A3B] text-[#3B2F23] hover:bg-[#A97E29]`}
-        >
-          <ExternalLink className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          Obtener el E-book y el Audiolibro completo
-        </a>
-        <a
-          href={ENLACE_WHATSAPP}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${BUTTON} ${FOCUS} mt-3 border border-[#E4D8C2] bg-[#FFFDF8] text-[#3B2F23] hover:bg-[#FAF3E6]`}
-        >
-          <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          Escribir por WhatsApp · +57 305 370 8446
-        </a>
+      <section className={`${CARD} mt-6`}>
+        <h2 className="font-serif text-xl font-bold leading-snug">Tu reto de hoy:</h2>
+        <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
       </section>
 
       <section className={`${CARD} mt-6`}>
@@ -310,24 +356,16 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Guardamos tu correo junto a tu estación diagnosticada: {estacion.titulo}. En breve recibirás más
-              información sobre «Primero Tú».
+              Guardamos tu correo junto a tu estación: {estacion.titulo}. Te enviamos por correo tu resultado y
+              el audio de tu estación. Tu oferta está justo aquí abajo.
             </p>
-            <a
-              href={ENLACE_HOTMART}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${BUTTON} ${FOCUS} mt-5 bg-[#C79A3B] text-[#3B2F23] hover:bg-[#A97E29]`}
-            >
-              <ExternalLink className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-              Obtener el E-book y el Audiolibro completo
-            </a>
           </div>
         ) : (
           <form onSubmit={enviar} noValidate>
             <h2 className="font-serif text-xl font-bold leading-snug">
-              Déjanos tu correo y te enviamos tu resultado + un regalo
+              Recibe tu resultado y el audio de tu estación
             </h2>
+            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Te lo enviamos por correo, gratis.</p>
             <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
             </label>
@@ -375,15 +413,79 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
+            <label htmlFor="lead-whatsapp" className="mt-5 block text-sm font-semibold">
+              WhatsApp <span className="font-normal">(opcional)</span>
+            </label>
+            <input
+              id="lead-whatsapp"
+              name="whatsapp"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+57 300 000 0000"
+              value={whatsapp}
+              onChange={(evento) => setWhatsapp(evento.target.value)}
+              className="mt-2 min-h-[48px] w-full rounded-xl border border-[#E4D8C2] bg-[#FFFDF8] px-4 text-base text-[#3B2F23] placeholder:text-[#6B5D4C] focus-visible:ring-2 focus-visible:ring-[#C79A3B] focus-visible:outline-none dark:border-[#3D3428] dark:bg-[#241E17] dark:text-[#FAF3E6]"
+            />
+
+            <div className="mt-5 flex items-start gap-3">
+              <input
+                id="lead-acepto"
+                name="acepto"
+                type="checkbox"
+                checked={acepto}
+                onChange={(evento) => setAcepto(evento.target.checked)}
+                aria-invalid={errores.acepto ? true : undefined}
+                aria-describedby={errores.acepto ? 'error-acepto' : undefined}
+                className="mt-1 h-5 w-5 shrink-0 rounded border border-[#E4D8C2] accent-[#3A4230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3B] dark:accent-[#C79A3B]"
+              />
+              <label htmlFor="lead-acepto" className="text-sm leading-relaxed">
+                Acepto que usen mi nombre y correo solo para enviarme mi resultado, el audio de mi estación y
+                contenido de Primero Tú. No compartimos mis datos con terceros. Puedo darme de baja cuando quiera
+                escribiendo 'BAJA' a info.tuobog@gmail.com.
+              </label>
+            </div>
+            {errores.acepto ? (
+              <p id="error-acepto" role="alert" className="mt-2 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
+                {errores.acepto}
+              </p>
+            ) : null}
+
             <button
               type="submit"
               disabled={enviando}
               className={`${BUTTON} ${FOCUS} mt-6 bg-[#3A4230] text-[#FAF3E6] hover:bg-[#2F3627] disabled:cursor-not-allowed disabled:opacity-60`}
             >
-              {enviando ? 'Enviando…' : 'Enviar y quiero saber más'}
+              {enviando ? 'Enviando…' : 'Enviarme mi resultado y mi audio'}
             </button>
           </form>
         )}
+      </section>
+
+      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">
+        <p className="font-serif text-lg font-bold leading-snug">
+          Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos y audios
+          cortos para llevar en el bolsillo.
+        </p>
+        <a
+          href={ENLACE_HOTMART}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={alPulsarHotmart}
+          className={`${BUTTON} ${FOCUS} mt-5 bg-[#C79A3B] text-[#3B2F23] hover:bg-[#A97E29]`}
+        >
+          <ExternalLink className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          Quiero el recorrido completo · $22
+        </a>
+        <a
+          href={enlaceWhatsApp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${BUTTON} ${FOCUS} mt-3 border border-[#E4D8C2] bg-[#FFFDF8] text-[#3B2F23] hover:bg-[#FAF3E6]`}
+        >
+          <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          Escribir por WhatsApp · +57 305 370 8446
+        </a>
       </section>
 
       {reiniciarTest()}

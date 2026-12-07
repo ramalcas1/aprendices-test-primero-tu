@@ -15,7 +15,7 @@ function NotFound() {
             No encontramos lo que buscas
           </h1>
           <p className="mt-3 text-base leading-[1.6] text-[#6B5D4C] dark:text-[#C4B7A5]">
-            Puede que el enlace esté incompleto. Te invitamos a comenzar tu diagnóstico desde el inicio.
+            Puede que el enlace esté incompleto. Te invitamos a comenzar tu test desde el inicio.
           </p>
           <Link
             to="/"

@@ -87,7 +87,7 @@ export default function WelcomeScreen() {
 
             <div className="flex flex-col gap-4 p-6">
               <p className="text-[13px] font-semibold tracking-[0.14em] text-[#B2572B] uppercase dark:text-[#D98A5F]">
-                Diagnóstico gratuito
+                TEST GRATUITO
               </p>
 
               <h1 className="font-[Georgia,'Times_New_Roman',serif] text-[32px] leading-[1.2] font-bold text-[#3B2F23] dark:text-[#F3E9D8]">
@@ -95,15 +95,15 @@ export default function WelcomeScreen() {
               </h1>
 
               <p className="text-[16px] leading-[1.6] text-[#6B5D4C] dark:text-[#C4B7A4]">
-                Descubre en 3 minutos cuál de las 11 estaciones de crecimiento personal necesitas
-                transitar hoy para dejar de criar en piloto automático y empezar a sanar en familia.
+                Responde 5 preguntas y descubre cuál de las 11 estaciones de ¡Primero Tú! te toca recorrer hoy,
+                para criar con más presencia y menos agotamiento.
               </p>
 
               <Link
                 to="/quiz"
                 className="mt-1 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-[#3A4230] px-6 text-center text-[17px] font-semibold text-[#FAF3E6] transition duration-200 ease-out outline-none hover:bg-[#2F3627] focus-visible:ring-2 focus-visible:ring-[#C79A3B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFDF8] active:scale-[0.97] active:bg-[#2A3123] dark:bg-[#465138] dark:text-[#FFFDF8] dark:hover:bg-[#525E42] dark:focus-visible:ring-offset-[#262119]"
               >
-                Comenzar mi diagnóstico gratuito
+                Comenzar mi test gratuito
                 <ArrowRight className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
               </Link>
 

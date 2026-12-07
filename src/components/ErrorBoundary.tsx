@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               Algo salió mal en esta pantalla
             </h1>
             <p className="mt-3 text-base leading-[1.6] text-[#6B5D4C] dark:text-[#C4B7A5]">
-              Puedes reintentar; si el problema sigue, vuelve al inicio y comienza de nuevo tu diagnóstico.
+              Puedes reintentar; si el problema sigue, vuelve al inicio y comienza de nuevo tu test.
             </p>
             <button
               type="button"
