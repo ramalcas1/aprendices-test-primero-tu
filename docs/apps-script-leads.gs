@@ -8,7 +8,7 @@
  * Qué hace:
  *   1. Agrega una fila a la hoja con el lead y su estación.
  *   2. Envía a la persona un correo con su estación, el reto de hoy y el enlace
- *      a la carpeta de Drive con los 11 audios, indicando qué número buscar.
+ *      individual al audio de esa estación (un enlace distinto por estación).
  *
  * Cómo dejarlo funcionando:
  *   1. Abre la hoja de leads → Extensiones → Apps Script y pega este archivo completo.
@@ -20,15 +20,30 @@
  *   4. Copia la URL que termina en /exec y déjala en APPS_SCRIPT_ENDPOINT de /src/lib/leads.ts.
  */
 
-// Carpeta de Drive con los 11 audios (enlace completo, sin enlaces individuales).
-var CARPETA_AUDIOS =
-  'https://drive.google.com/drive/folders/1teaXDd26xcb7HPE1cHFj-IMcMF-5pY3f?usp=sharing';
+// Enlace individual del audio de cada estación: la clave es el número (1 a 11)
+// y el valor, la URL exacta del audio que le corresponde.
+var AUDIOS_ESTACION = {
+  1: 'https://drive.google.com/file/d/1wSwCU9EH6IeKOOF9a-ezl9Nu40q6-snk/view?usp=sharing',
+  2: 'https://drive.google.com/file/d/1__Yd6qm6i7OUnzj65JeOQ8_lwfo4EWBr/view?usp=sharing',
+  3: 'https://drive.google.com/file/d/1dZu2_MRw7j9N9FhD3CctCdDhCYa3ev3O/view?usp=sharing',
+  4: 'https://drive.google.com/file/d/1vLK0sknJHcFRIbaiXgS_R8JwyzowK943/view?usp=sharing',
+  5: 'https://drive.google.com/file/d/16YbBI9vdUtF1J4Raxqo6u6KxI65QMLIx/view?usp=sharing',
+  6: 'https://drive.google.com/file/d/18Tl8QvSkjEg3ppWtjy5jlioVrdhPsUsF/view?usp=sharing',
+  7: 'https://drive.google.com/file/d/1QPUNe1aNjHMi1KdFkA1UN7gQV6WcmoBm/view?usp=sharing',
+  8: 'https://drive.google.com/file/d/1ruJIpGi2rHasOSEaJm3EIndqBmYLU_sl/view?usp=sharing',
+  9: 'https://drive.google.com/file/d/1gxGkarYUyWZKMCeF7cX1o3gQlO6FLmR_/view?usp=sharing',
+  10: 'https://drive.google.com/file/d/1WYk7CIYKLqvj_r6r-Woxn2ys9wOB-bub/view?usp=sharing',
+  11: 'https://drive.google.com/file/d/1nfko4Wj-Wu9lia8mob-MvPFZfkn_u3xt/view?usp=sharing',
+};
+
+// Enlace de compra del recorrido completo, para el cierre del correo.
+var ENLACE_HOTMART = 'https://pay.hotmart.com/F108620230F';
 
 // Remitente del correo automático (debe ser la cuenta dueña del script o un alias autorizado).
 var CORREO_REMITENTE = 'info.tuobog@gmail.com';
 
-// Las 11 estaciones, en el mismo orden que usa la miniapp: el número es el que
-// la persona debe buscar en la carpeta de audios.
+// Las 11 estaciones, en el mismo orden que usa la miniapp: ese orden define el número
+// (1 a 11) con el que se elige el enlace del audio en AUDIOS_ESTACION.
 var ESTACIONES = [
   'Sanación del Niño Interior',
   'Comprendiendo las Emociones',
@@ -64,12 +79,13 @@ function numeroDeEstacion(estacion) {
   return 0;
 }
 
-/** Correo para la persona: su estación, su reto de hoy y dónde está su audio. */
+/** Correo para la persona: su estación, su reto de hoy y el enlace directo a su audio. */
 function enviarCorreo(nombre, correo, estacion, reto) {
   var numero = numeroDeEstacion(estacion);
-  var instruccion = numero
-    ? 'Busca el audio marcado como Estación ' + numero + ' dentro de la carpeta.'
-    : 'Busca dentro de la carpeta el audio de tu estación.';
+  var audio = AUDIOS_ESTACION[numero] || '';
+  var bloqueAudio = audio
+    ? 'Escucha el audio de tu estación aquí: ' + audio
+    : 'Muy pronto te enviaremos el audio de tu estación.';
 
   var saludo = nombre ? 'Hola, ' + nombre + ':' : 'Hola:';
 
@@ -82,10 +98,10 @@ function enviarCorreo(nombre, correo, estacion, reto) {
     'Tu reto de hoy:\n' +
     reto +
     '\n\n' +
-    'Tu audio:\n' +
-    instruccion +
-    '\n' +
-    CARPETA_AUDIOS +
+    bloqueAudio +
+    '\n\n' +
+    '¿Quieres recorrer las 11 estaciones, con ejercicios prácticos y audios cortos para llevar en el bolsillo?\n' +
+    ENLACE_HOTMART +
     '\n\n' +
     'No vienes a ser perfecto. Vienes a ser aprendiz.\n\n' +
     'Aprendices · Primero Tú\n' +

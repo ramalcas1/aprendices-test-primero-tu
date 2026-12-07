@@ -29,7 +29,7 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/QuizScreen.tsx` — las cinco preguntas, una por pantalla, con progreso, tema, ilustración propia y respuestas puntuables. Las opciones de cada pregunta van mezcladas (la opción "ideal" no queda siempre en la misma posición). Si una ilustración no carga, entra su respaldo y, por debajo, la acuarela dibujada.
 - `/src/components/ResultScreen.tsx` — calcula la categoría ganadora (desempate: la primera categoría en alcanzar el máximo) y muestra, en este orden: el resultado de la estación (11 en total, cada una con su frase ancla cuando la tiene), el reto de hoy tomado del audiolibro, el formulario de correo (nombre, correo, WhatsApp opcional y consentimiento) y, al final, la tarjeta oscura de oferta con el botón a Hotmart.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
-- `/docs/apps-script-leads.gs` — código del Web App de Google Apps Script: guarda el lead en la hoja y envía el correo con la estación, el reto de hoy y el enlace a la carpeta de audios.
+- `/docs/apps-script-leads.gs` — código del Web App de Google Apps Script: guarda el lead en la hoja y envía el correo con la estación, el reto de hoy y el enlace individual al audio de esa estación (objeto `AUDIOS_ESTACION`, con el número 1 a 11 como clave).
 - `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación y diagnóstico al Web App de Google Apps Script (Google Sheets), en segundo plano.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 ## Leads en Google Sheets (Apps Script)
@@ -42,7 +42,9 @@ La petición usa `mode: 'no-cors'` con cuerpo `application/x-www-form-urlencoded
 
 El enlace del Web App vive en la constante `APPS_SCRIPT_ENDPOINT` de `/src/lib/leads.ts`; para cambiarlo, publica de nuevo el Web App y sustituye esa constante.
 
-El correo automático (estación, reto de hoy y enlace a la carpeta de Drive con los 11 audios) lo envía el propio Apps Script. El código listo para pegar está en `/docs/apps-script-leads.gs`; si tu Web App todavía no lo incluye, pégalo y vuelve a implementar.
+El correo automático (estación, reto de hoy y enlace individual al audio de esa estación) lo envía el propio Apps Script. El código listo para pegar está en `/docs/apps-script-leads.gs`; si tu Web App todavía no lo incluye, pégalo y vuelve a implementar.
+
+Los 11 enlaces de audio viven en el objeto `AUDIOS_ESTACION` de `/docs/apps-script-leads.gs`, con el número de la estación (1 a 11) como clave. Para cambiar un audio, sustituye solo su URL y vuelve a implementar el Web App.
 
 ## Configuración Hotmart
 
