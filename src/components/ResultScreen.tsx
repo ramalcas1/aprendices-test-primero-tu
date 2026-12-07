@@ -440,9 +440,15 @@ export default function ResultScreen() {
                 className="mt-1 h-5 w-5 shrink-0 rounded border border-[#E4D8C2] accent-[#3A4230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3B] dark:accent-[#C79A3B]"
               />
               <label htmlFor="lead-acepto" className="text-sm leading-relaxed">
-                Acepto que usen mi nombre y correo solo para enviarme mi resultado, el audio de mi estación y
-                contenido de Primero Tú. No compartimos mis datos con terceros. Puedo darme de baja cuando quiera
-                escribiendo 'BAJA' a info.tuobog@gmail.com.
+                Acepto la{' '}
+                <Link
+                  to="/privacidad"
+                  className={`font-semibold text-[#3A4230] underline decoration-[#C79A3B] underline-offset-2 ${FOCUS} dark:text-[#DCC17C]`}
+                >
+                  Política de Privacidad
+                </Link>{' '}
+                y doy mi consentimiento para recibir correos promocionales (puedes darte de baja en cualquier
+                momento).
               </label>
             </div>
             {errores.acepto ? (
@@ -460,6 +466,11 @@ export default function ResultScreen() {
             </button>
           </form>
         )}
+
+        <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428]">
+          <p className="font-semibold">tuobog-Aprendices</p>
+          <p className={MUTED}>Contacto: tuobog@gmail.com</p>
+        </footer>
       </section>
 
       <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">

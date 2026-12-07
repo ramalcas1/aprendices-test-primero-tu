@@ -18,6 +18,7 @@ Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads s
 | `/quiz` | Las 5 preguntas del diagnóstico, una por pantalla |
 | `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
 | `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
+| `/privacidad` | Política de Privacidad (texto genérico de la marca) |
 | `*` | "No encontramos lo que buscas" |
 
 Todas las rutas son públicas: no hay inicio de sesión.
@@ -27,7 +28,8 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/App.tsx` — punto de entrada: rutas públicas del recorrido y pantalla para direcciones desconocidas.
 - `/src/components/WelcomeScreen.tsx` — presenta la marca, la promesa del test gratuito, la ilustración de portada y el inicio del test.
 - `/src/components/QuizScreen.tsx` — las cinco preguntas, una por pantalla, con progreso, tema, ilustración propia y respuestas puntuables. Las opciones de cada pregunta van mezcladas (la opción "ideal" no queda siempre en la misma posición). Si una ilustración no carga, entra su respaldo y, por debajo, la acuarela dibujada.
-- `/src/components/ResultScreen.tsx` — calcula la categoría ganadora (desempate: la primera categoría en alcanzar el máximo) y muestra, en este orden: el resultado de la estación (11 en total, cada una con su frase ancla cuando la tiene), el reto de hoy tomado del audiolibro, el formulario de correo (nombre, correo, WhatsApp opcional y consentimiento) y, al final, la tarjeta oscura de oferta con el botón a Hotmart.
+- `/src/components/ResultScreen.tsx` — calcula la categoría ganadora (desempate: la primera categoría en alcanzar el máximo) y muestra, en este orden: el resultado de la estación (11 en total, cada una con su frase ancla cuando la tiene), el reto de hoy tomado del audiolibro, el formulario de correo (nombre, correo, WhatsApp opcional y consentimiento obligatorio, con enlace a la Política de Privacidad) con el pie de identificación de la empresa (tuobog-Aprendices · tuobog@gmail.com) y, al final, la tarjeta oscura de oferta con el botón a Hotmart.
+- `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 - `/docs/apps-script-leads.gs` — código del Web App de Google Apps Script: guarda el lead en la hoja y envía el correo con la estación, el reto de hoy y el enlace individual al audio de esa estación (objeto `AUDIOS_ESTACION`, con el número 1 a 11 como clave).
 - `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación y diagnóstico al Web App de Google Apps Script (Google Sheets), en segundo plano.

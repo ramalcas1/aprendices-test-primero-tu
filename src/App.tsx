@@ -4,6 +4,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import WelcomeScreen from './components/WelcomeScreen';
 import QuizScreen from './components/QuizScreen';
 import ResultScreen from './components/ResultScreen';
+import PrivacyScreen from './components/PrivacyScreen';
 
 /** Pantalla para direcciones que no existen: nunca una pantalla en blanco. */
 function NotFound() {
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/quiz" element={<QuizScreen />} />
           <Route path="/resultado/:perfil" element={<ResultScreen />} />
           <Route path="/ventas" element={<ResultScreen />} />
+          <Route path="/privacidad" element={<PrivacyScreen />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
