@@ -444,7 +444,7 @@ export default function QuizScreen() {
             APRENDICES · Primero Tú
           </p>
           <p className="font-[Georgia,'Times New Roman',serif] text-[12px] italic text-[#A97E29] dark:text-[#DCC17C]">
-            Diagnóstico Primero Tú
+            Test Primero Tú
           </p>
         </header>
 

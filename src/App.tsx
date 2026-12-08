@@ -31,7 +31,7 @@ function NotFound() {
 }
 
 /**
- * Recorrido público del lead magnet: bienvenida → 5 preguntas → diagnóstico.
+ * Recorrido público del lead magnet: bienvenida → 5 preguntas → resultado.
  * No hay inicio de sesión: cualquier padre o madre puede hacer el test.
  * Todo el contenido va dentro de una barrera de error.
  */

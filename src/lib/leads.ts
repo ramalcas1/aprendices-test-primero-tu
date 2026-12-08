@@ -13,7 +13,7 @@ export interface LeadInput {
   station: string;
   /** Nombre de la estación tal como lo ve la persona, sin el prefijo "Estación 1 ·". */
   stationName?: string;
-  /** Texto del diagnóstico personalizado que se mostró en pantalla. */
+  /** Texto del test personalizado que se mostró en pantalla. */
   diagnosis?: string;
   /** Reto de hoy de la estación, para incluirlo en el correo automático. */
   reto?: string;
