@@ -24,8 +24,9 @@ export interface LeadInput {
 /**
  * Envía el lead al Web App de Google Apps Script.
  *
- * Apps Script puede responder con CORS opaco; el navegador no puede confirmar si Google
- * guardó el registro ni envió el correo. Un fallo de red se propaga para no mostrar éxito falso.
+ * Con mode: 'no-cors' la respuesta es opaca y no se puede leer. Si fetch termina sin
+ * excepción de red, consideramos que la solicitud se disparó; esto no verifica el guardado
+ * ni la entrega del correo en Google.
  */
 async function sendToAppsScript(input: LeadInput): Promise<void> {
   const body = new URLSearchParams({

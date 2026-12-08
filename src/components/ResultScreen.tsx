@@ -296,11 +296,11 @@ export default function ResultScreen() {
       setEnviado(true);
       setErrorEnvio(false);
       setDatosGuardados(true);
-      toast.success('El formulario se envió a Google. La confirmación de entrega del correo no se puede verificar desde aquí; revisa también spam.');
+      toast.success('El formulario fue enviado. Revisa tu correo y la carpeta de spam para encontrar tu resultado y audio.');
     } catch {
       yaEnviado.current = false;
       setErrorEnvio(true);
-      toast.error('No pudimos conectar con el servicio de envío. Revisa tu conexión e inténtalo de nuevo.');
+      toast.error('No pudimos iniciar el envío. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setEnviando(false);
     }
@@ -387,7 +387,7 @@ export default function ResultScreen() {
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
               {datosGuardados
-                ? `Enviamos tus datos a Google junto a tu estación: ${estacion.titulo}. El navegador no puede confirmar la entrega del correo; revisa tu bandeja y spam. Tu oferta está justo aquí abajo.`
+                ? `El envío de tus datos fue iniciado junto a tu estación: ${estacion.titulo}. El navegador no puede confirmar la entrega del correo; revisa tu bandeja y spam. Tu oferta está justo aquí abajo.`
                 : errorEnvio
                   ? `No pudimos completar el envío a Google. Inténtalo de nuevo; si el problema continúa, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`
                   : `El navegador no puede confirmar la respuesta de Google. Revisa tu bandeja y spam; si el audio no llega, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`}
