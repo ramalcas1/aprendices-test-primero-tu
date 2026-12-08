@@ -37,12 +37,12 @@ async function sendToAppsScript(input: LeadInput): Promise<void> {
     whatsapp: input.whatsapp ?? '',
   });
 
-  // Apps Script procesa el POST aunque el navegador no pueda leer su respuesta CORS.
+  // El cuerpo URL-encoded evita el preflight CORS; no agregues headers personalizados.
+  // Apps Script recibe el POST aun si el navegador externo no permite leer su respuesta.
   await fetch(APPS_SCRIPT_ENDPOINT, {
     method: 'POST',
     mode: 'no-cors',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-    body: body.toString(),
+    body,
     keepalive: true,
   });
 }
