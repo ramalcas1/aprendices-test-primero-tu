@@ -21,37 +21,55 @@ export interface LeadInput {
   whatsapp?: string;
 }
 
-/**
- * Envía el lead al Web App de Google Apps Script.
- *
- * Con mode: 'no-cors' la respuesta es opaca y no se puede leer. Si fetch termina sin
- * excepción de red, consideramos que la solicitud se disparó; esto no verifica el guardado
- * ni la entrega del correo en Google.
- */
-async function sendToAppsScript(input: LeadInput): Promise<void> {
-  const body = new URLSearchParams({
+/** Envía el lead mediante un formulario HTML a un iframe oculto, sin leer respuesta CORS. */
+function sendToAppsScript(input: LeadInput): void {
+  const iframeName = 'hidden_iframe';
+  let iframe = document.querySelector<HTMLIFrameElement>(`iframe[name="${iframeName}"]`);
+
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.name = iframeName;
+    iframe.title = 'Envío de formulario';
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.tabIndex = -1;
+    iframe.style.position = 'absolute';
+    iframe.style.width = '1px';
+    iframe.style.height = '1px';
+    iframe.style.border = '0';
+    iframe.style.left = '-9999px';
+    document.body.appendChild(iframe);
+  }
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = APPS_SCRIPT_ENDPOINT;
+  form.target = iframeName;
+  form.acceptCharset = 'UTF-8';
+  form.style.display = 'none';
+
+  const fields: Record<string, string> = {
     nombre: input.name,
     correo: input.email,
     estacion: input.stationName ?? input.station,
     test: input.diagnosis ?? '',
     reto: input.reto ?? '',
     whatsapp: input.whatsapp ?? '',
-  });
+  };
 
-  // El cuerpo URL-encoded evita el preflight CORS; no agregues headers personalizados.
-  // Apps Script recibe el POST aun si el navegador externo no permite leer su respuesta.
-  await fetch(APPS_SCRIPT_ENDPOINT, {
-    method: 'POST',
-    mode: 'no-cors',
-    body,
-    keepalive: true,
-  });
+  for (const [name, value] of Object.entries(fields)) {
+    const field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = name;
+    field.value = value;
+    form.appendChild(field);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
 }
 
-/**
- * Envía el lead a Google Sheets y espera a que termine el intento de red.
- * La respuesta opaca de no-cors no confirma el éxito en Google.
- */
+/** Dispara el envío en segundo plano; no confirma el guardado ni la entrega del correo. */
 export async function submitLead(input: LeadInput): Promise<void> {
-  await sendToAppsScript(input);
+  sendToAppsScript(input);
 }

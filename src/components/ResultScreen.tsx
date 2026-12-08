@@ -220,14 +220,16 @@ export default function ResultScreen() {
     return ganadora ?? perfil ?? '';
   }, [respuestas, perfil]);
 
-  const estacion = ESTACIONES[estacionId] ?? (location.pathname === '/ventas' ? ESTACIONES.futuro : undefined);
+  const estacionIdFinal =
+    location.pathname === '/ventas' && !ESTACIONES[estacionId] ? 'futuro' : estacionId;
+  const estacion = ESTACIONES[estacionIdFinal];
 
   // Nombre de la estación sin el prefijo ("Estación 1 · ") para el registro del lead.
   const estacionNombre = estacion ? estacion.titulo.split('·').slice(1).join('·').trim() || estacion.titulo : '';
 
   // Número de la estación (1 a 11) y su reto de hoy, tomado del audiolibro oficial.
-  const numeroEstacion = ORDEN_ESTACIONES.indexOf(estacionId) + 1;
-  const reto = RETOS[estacionId] ?? '';
+  const numeroEstacion = ORDEN_ESTACIONES.indexOf(estacionIdFinal) + 1;
+  const reto = RETOS[estacionIdFinal] ?? '';
 
   // El botón de WhatsApp abre el chat con el mensaje ya escrito y la estación de esta persona.
   const enlaceWhatsApp = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(
