@@ -244,6 +244,8 @@ export default function ResultScreen() {
   const [errores, setErrores] = useState<{ nombre?: string; correo?: string; acepto?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState(false);
+  const [datosGuardados, setDatosGuardados] = useState(false);
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -254,10 +256,7 @@ export default function ResultScreen() {
       : 'Revisa tu correo: falta el arroba o el dominio (ejemplo: ana@correo.com).';
   }
 
-  /**
-   * Registra el lead (Google Sheets + base de datos) en segundo plano.
-   * Es best-effort: un fallo nunca interrumpe el camino hacia la oferta.
-   */
+  /** Registra el lead en Google Sheets mediante el Web App de Apps Script. */
   async function enviarDatos(nombreLimpio: string, correoLimpio: string) {
     if (yaEnviado.current) return;
     yaEnviado.current = true;
@@ -272,10 +271,7 @@ export default function ResultScreen() {
     });
   }
 
-  /**
-   * Si la persona ya escribió sus datos y pulsa el botón de la oferta, los registramos
-   * igualmente, sin bloquear la apertura del enlace.
-   */
+  /** Si la persona ya escribió sus datos y pulsa la oferta, intenta registrarlos. */
   function alPulsarHotmart() {
     if (yaEnviado.current) return;
     if (validarNombre(nombre) || validarCorreo(correo)) return;
@@ -295,13 +291,18 @@ export default function ResultScreen() {
       return;
     }
     setEnviando(true);
-    // El registro es best-effort: pase lo que pase, confirmamos y mostramos la oferta.
     try {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
+      setEnviado(true);
+      setErrorEnvio(false);
+      setDatosGuardados(true);
+      toast.success('El formulario se envió a Google. La confirmación de entrega del correo no se puede verificar desde aquí; revisa también spam.');
+    } catch {
+      yaEnviado.current = false;
+      setErrorEnvio(true);
+      toast.error('No pudimos conectar con el servicio de envío. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setEnviando(false);
-      setEnviado(true);
-      toast.success('¡Gracias! Te hemos registrado.');
     }
   }
 
@@ -370,7 +371,13 @@ export default function ResultScreen() {
 
       <section className={`${CARD} mt-6`}>
         <h2 className="font-serif text-xl font-bold leading-snug">Tu reto de hoy:</h2>
-        <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
+        {reto ? (
+          <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
+        ) : (
+          <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>
+            Completa las cinco preguntas para ver el reto que corresponde a tu estación.
+          </p>
+        )}
       </section>
 
       <section className={`${CARD} mt-6`}>
@@ -379,8 +386,11 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Guardamos tu correo junto a tu estación: {estacion.titulo}. Te enviamos por correo tu resultado y
-              el audio de tu estación. Tu oferta está justo aquí abajo.
+              {datosGuardados
+                ? `Enviamos tus datos a Google junto a tu estación: ${estacion.titulo}. El navegador no puede confirmar la entrega del correo; revisa tu bandeja y spam. Tu oferta está justo aquí abajo.`
+                : errorEnvio
+                  ? `No pudimos completar el envío a Google. Inténtalo de nuevo; si el problema continúa, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`
+                  : `El navegador no puede confirmar la respuesta de Google. Revisa tu bandeja y spam; si el audio no llega, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`}
             </p>
           </div>
         ) : (
@@ -477,6 +487,11 @@ export default function ResultScreen() {
             {errores.acepto ? (
               <p id="error-acepto" role="alert" className="mt-2 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
                 {errores.acepto}
+              </p>
+            ) : null}
+            {errorEnvio ? (
+              <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
+                No se pudo completar el envío. Inténtalo otra vez; si el problema continúa, contacta a tuobog@gmail.com.
               </p>
             ) : null}
 

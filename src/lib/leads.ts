@@ -1,6 +1,4 @@
-// Envío del lead del diagnóstico.
-// 1) Manda los datos al Web App de Google Apps Script (Google Sheets): best-effort, sin bloquear nada.
-// El registro se envía a Google Sheets; no requiere conexión a Supabase.
+// Envía el registro de lead al Web App de Google Apps Script vinculado a Google Sheets.
 
 /**
  * Web App de Google Apps Script que guarda los leads en su hoja de cálculo.
@@ -26,41 +24,33 @@ export interface LeadInput {
 /**
  * Envía el lead al Web App de Google Apps Script.
  *
- * Usa mode: 'no-cors' porque un Web App de Apps Script no devuelve cabeceras CORS
- * legibles desde el navegador: la respuesta llega opaca, así que se da el envío por hecho.
- * Cualquier fallo se ignora en silencio: es un extra y nunca debe bloquear a la persona.
+ * Apps Script puede responder con CORS opaco; el navegador no puede confirmar si Google
+ * guardó el registro ni envió el correo. Un fallo de red se propaga para no mostrar éxito falso.
  */
-function sendToAppsScript(input: LeadInput): void {
-  try {
-    const body = new URLSearchParams({
-      nombre: input.name,
-      correo: input.email,
-      estacion: input.stationName ?? input.station,
-      diagnostico: input.diagnosis ?? '',
-      reto: input.reto ?? '',
-      whatsapp: input.whatsapp ?? '',
-    });
+async function sendToAppsScript(input: LeadInput): Promise<void> {
+  const body = new URLSearchParams({
+    nombre: input.name,
+    correo: input.email,
+    estacion: input.stationName ?? input.station,
+    diagnostico: input.diagnosis ?? '',
+    reto: input.reto ?? '',
+    whatsapp: input.whatsapp ?? '',
+  });
 
-    // Disparar el envío antes de continuar hacia la oferta; Apps Script recibe
-    // form-urlencoded y el navegador no necesita leer su respuesta CORS opaca.
-    void fetch(APPS_SCRIPT_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: body.toString(),
-      keepalive: true,
-    }).catch(() => {
-      /* El envío a Sheets es independiente de Supabase y no bloquea la oferta. */
-    });
-  } catch {
-    /* Nunca interrumpe el camino hacia la oferta. */
-  }
+  // Apps Script procesa el POST aunque el navegador no pueda leer su respuesta CORS.
+  await fetch(APPS_SCRIPT_ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: body.toString(),
+    keepalive: true,
+  });
 }
 
 /**
- * Envía el lead a Google Sheets. No depende de Supabase y nunca bloquea
- * el acceso a la oferta, incluso si falla la conexión con Apps Script.
+ * Envía el lead a Google Sheets y espera a que termine el intento de red.
+ * La respuesta opaca de no-cors no confirma el éxito en Google.
  */
 export async function submitLead(input: LeadInput): Promise<void> {
-  sendToAppsScript(input);
+  await sendToAppsScript(input);
 }

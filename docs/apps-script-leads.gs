@@ -14,10 +14,10 @@
  *   1. Abre la hoja de leads → Extensiones → Apps Script y pega este archivo completo.
  *   2. Si es la primera vez, ejecuta una vez la función «iniciarEncabezados» para
  *      crear la fila de títulos.
- *   3. Implementar → Nueva implementación → Aplicación web.
+ *   3. En Implementar → Administrar implementaciones, edita el Web App activo y crea una nueva versión.
+ *      Conserva la URL /exec que ya usa la miniapp; evita crear otra implementación con URL distinta.
  *      · Ejecutar como: yo
  *      · Quién tiene acceso: cualquier persona
- *   4. Copia la URL que termina en /exec y déjala en APPS_SCRIPT_ENDPOINT de /src/lib/leads.ts.
  */
 
 // Enlace individual del audio de cada estación: la clave es el número (1 a 11)
