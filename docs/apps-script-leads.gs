@@ -62,7 +62,7 @@ var ESTACIONES = [
 function iniciarEncabezados() {
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   hoja.getRange(1, 1, 1, 7).setValues([
-    ['nombre', 'correo', 'estacion', 'diagnostico', 'reto', 'whatsapp', 'fecha'],
+    ['nombre', 'correo', 'estacion', 'test', 'reto', 'whatsapp', 'fecha'],
   ]);
 }
 
@@ -122,12 +122,12 @@ function doPost(e) {
   var nombre = (datos.nombre || '').toString().trim();
   var correo = (datos.correo || '').toString().trim();
   var estacion = (datos.estacion || '').toString().trim();
-  var diagnostico = (datos.diagnostico || '').toString();
+  var test = (datos.test || datos.diagnostico || '').toString();
   var reto = (datos.reto || '').toString();
   var whatsapp = (datos.whatsapp || '').toString();
 
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  hoja.appendRow([nombre, correo, estacion, diagnostico, reto, whatsapp, new Date()]);
+  hoja.appendRow([nombre, correo, estacion, test, reto, whatsapp, new Date()]);
 
   // El correo es un extra: si falla, el lead ya quedó guardado y no se interrumpe nada.
   if (correo) {

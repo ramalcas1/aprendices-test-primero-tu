@@ -32,7 +32,7 @@ async function sendToAppsScript(input: LeadInput): Promise<void> {
     nombre: input.name,
     correo: input.email,
     estacion: input.stationName ?? input.station,
-    diagnostico: input.diagnosis ?? '',
+    test: input.diagnosis ?? '',
     reto: input.reto ?? '',
     whatsapp: input.whatsapp ?? '',
   });

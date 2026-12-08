@@ -38,9 +38,9 @@ Todas las rutas son públicas: no hay inicio de sesión.
 
 Cada envío del formulario final hace un POST, en segundo plano, al Web App de Google Apps Script publicado por el dueño de la app. El Web App guarda en su hoja de cálculo:
 
-- `nombre`, `correo`, `estacion` (nombre de la estación, sin el prefijo "Estación 1 ·"), `diagnostico` (el texto mostrado en pantalla), `reto` (el reto de hoy de esa estación) y `whatsapp` (opcional).
+- `nombre`, `correo`, `estacion` (nombre de la estación, sin el prefijo "Estación 1 ·"), `test` (el texto mostrado en pantalla), `reto` (el reto de hoy de esa estación), `whatsapp` (opcional) y `fecha`.
 
-La petición usa `mode: 'no-cors'` con cuerpo `application/x-www-form-urlencoded`: un Web App de Apps Script no devuelve cabeceras CORS legibles, así que la respuesta llega opaca y el envío se da por hecho. Si el envío falla, la persona pasa igualmente a la oferta: nunca ve un error técnico.
+La petición usa `mode: 'no-cors'` con cuerpo URL-encoded: un Web App de Apps Script no devuelve cabeceras CORS legibles, así que la respuesta llega opaca y no confirma el resultado del guardado.
 
 El enlace del Web App vive en la constante `APPS_SCRIPT_ENDPOINT` de `/src/lib/leads.ts`; para cambiarlo, publica de nuevo el Web App y sustituye esa constante.
 
