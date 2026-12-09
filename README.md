@@ -19,7 +19,8 @@ El formulario procesa los datos mediante una función de servidor.
 | `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
 | `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
 | `/privacidad` | Política de Privacidad |
-| `/admin` | Inicio de sesión del área privada |
+| `/admin` | Panel privado protegido; redirige a inicio de sesión si no hay sesión |
+| `/admin/iniciar-sesion` | Inicio de sesión del área privada |
 | `/admin/registros` | Panel protegido con sesión y autorización explícita |
 | `*` | «No encontramos lo que buscas» |
 
@@ -49,7 +50,7 @@ El formulario se procesa en el servidor con validación y límites de frecuencia
 
 ## Acceso al panel privado
 
-`/admin` presenta el inicio de sesión de Supabase. Los registros se muestran en `/admin/registros`, protegido por sesión y por una fila de autorización en `public.lead_admins`. La política de la base de datos limita la consulta de `public.leads` a cuentas autorizadas. La autorización debe asignarse desde el backend de forma controlada; crear una cuenta no concede acceso automáticamente.
+`/admin` y `/admin/registros` están protegidas por sesión; al visitar `/admin` sin sesión, se redirige a `/admin/iniciar-sesion`. Los registros se muestran en `/admin/registros`, protegido por sesión y por una fila de autorización en `public.lead_admins`. La política de la base de datos limita la consulta de `public.leads` a cuentas autorizadas. La autorización debe asignarse desde el backend de forma controlada; crear una cuenta no concede acceso automáticamente.
 
 ## Configuración del backend
 

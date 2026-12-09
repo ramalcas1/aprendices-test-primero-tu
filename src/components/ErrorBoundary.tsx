@@ -23,7 +23,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   private reset = (): void => {
     this.state = { hasError: false };
-    this.forceUpdate();
+    window.location.reload();
   };
 
   render(): ReactNode {
