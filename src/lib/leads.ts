@@ -14,6 +14,7 @@ export interface LeadInput {
   /** URL pública de la ilustración de la estación. */
   imageUrl?: string;
   imageAlt?: string;
+  consent: boolean;
 }
 
 export async function sendLead(
@@ -35,7 +36,7 @@ export async function sendLead(
         apikey: anonKey,
         Authorization: `Bearer ${anonKey}`,
       },
-      body: JSON.stringify(input),
+      body: JSON.stringify({ ...input, consent: input.consent }),
     });
   } catch {
     throw new Error('No se pudo conectar con el servicio de envío. Revisa tu conexión e inténtalo de nuevo.');

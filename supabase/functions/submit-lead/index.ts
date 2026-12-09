@@ -11,6 +11,8 @@ const schema = z.object({
   whatsapp: z.string().max(40).optional(),
   imageUrl: z.string().url().max(2048).optional(),
   imageAlt: z.string().max(300).optional(),
+  consent: z.literal(true),
+  website: z.string().max(0).optional(),
 });
 
 const allowedStations = new Set([
@@ -68,20 +70,36 @@ Deno.serve(async (request) => {
     return json(400, { success: false, message: 'Revisa los datos del formulario e inténtalo de nuevo.' }, origin);
   }
   const parsed = schema.safeParse(raw);
-  if (!parsed.success || !allowedStations.has(parsed.data.station)) {
+  if (!parsed.success || !allowedStations.has(parsed.data.station) || parsed.data.website) {
     return json(400, { success: false, message: 'Revisa los datos del formulario e inténtalo de nuevo.' }, origin);
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const accessKey = Deno.env.get('WEB3FORMS_ACCESS_KEY');
-  if (!supabaseUrl || !supabaseAnonKey || !accessKey) {
+  const webhookUrl = Deno.env.get('APPS_SCRIPT_WEBHOOK_URL');
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !supabaseAnonKey || !webhookUrl || !serviceRoleKey) {
     return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
   }
 
-  const client = createClient(supabaseUrl, supabaseAnonKey, {
+  let webhook: URL;
+  try {
+    webhook = new URL(webhookUrl);
+  } catch {
+    return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
+  }
+  if (webhook.protocol !== 'https:' || webhook.hostname !== 'script.google.com' || !webhook.pathname.endsWith('/exec')) {
+    return json(503, { success: false, message: 'La configuración del servicio de envío no es válida.' }, origin);
+  }
+
+  const authClient = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authorization } },
   });
+  const { data: authData, error: authError } = await authClient.auth.getUser();
+  if (authError || !authData.user) {
+    return json(401, { success: false, message: 'No se pudo validar la solicitud.' }, origin);
+  }
+  const client = createClient(supabaseUrl, serviceRoleKey);
   const clientIp = request.headers.get('cf-connecting-ip')
     || request.headers.get('x-real-ip')
     || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
@@ -104,46 +122,55 @@ Deno.serve(async (request) => {
 
   const lead = parsed.data;
   const stationName = lead.stationName || lead.station;
-  const imageBlock = lead.imageUrl
-    ? `\n\nImagen de la estación: ${lead.imageAlt || 'Ilustración de la estación'}\n${lead.imageUrl}`
-    : '';
-  const form = new FormData();
-  form.set('access_key', accessKey);
-  form.set('subject', 'Nuevo lead y resultado del Test - Primero Tú');
-  form.set('name', lead.name);
-  form.set('email', lead.email);
-  form.set('whatsapp', lead.whatsapp || '');
-  form.set('estacion', stationName);
-  form.set('station_id', lead.station);
-  form.set('test_result', lead.diagnosis || '');
-  form.set('reto', lead.reto || '');
-  form.set('image_url', lead.imageUrl || '');
-  form.set('image_alt', lead.imageAlt || '');
-  form.set('message', `Resultado del test\nEstación: ${stationName}\n\n${lead.diagnosis || ''}\n\nReto de hoy:\n${lead.reto || ''}${imageBlock}`);
+  const testResult = lead.diagnosis || '';
+  const { data: savedLead, error: leadError } = await client
+    .from('leads')
+    .insert({
+      name: lead.name,
+      email: lead.email,
+      whatsapp: lead.whatsapp || '',
+      estacion: stationName,
+      test_result: testResult,
+      consent: lead.consent,
+    })
+    .select('id')
+    .single();
+  if (leadError || !savedLead) {
+    return json(503, { success: false, message: 'No se pudo guardar el registro. Inténtalo de nuevo más tarde.' }, origin);
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const upstream = await fetch('https://api.web3forms.com/submit', {
+    const upstream = await fetch(webhook.toString(), {
       method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: form,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        name: lead.name,
+        email: lead.email,
+        whatsapp: lead.whatsapp || '',
+        estacion: stationName,
+        test_result: testResult,
+      }),
       signal: controller.signal,
     });
-    let result: { success?: boolean } = {};
-    try {
-      result = await upstream.json();
-    } catch {
-      // La respuesta externa no se expone al visitante.
+    if (!upstream.ok) {
+      return json(502, { success: false, message: 'No se pudo completar el envío del correo. Inténtalo de nuevo.' }, origin);
     }
-    if (!upstream.ok || result.success !== true) {
-      return json(502, { success: false, message: 'Web3Forms no confirmó el envío. Revisa los datos e inténtalo de nuevo.' }, origin);
+    let webhookResult: { ok?: boolean } | null = null;
+    try {
+      webhookResult = await upstream.json();
+    } catch {
+      // Apps Script puede redirigir a una respuesta no JSON; se valida status y recepción de la solicitud.
+    }
+    if (webhookResult && webhookResult.ok === false) {
+      return json(502, { success: false, message: 'Google Apps Script no confirmó el registro. Inténtalo de nuevo.' }, origin);
     }
     const { error: limitError } = await client.from('lead_submission_limits').insert({ client_ip: clientIp });
-    if (limitError) return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
-    return json(200, { success: true, message: 'Envío confirmado.' }, origin);
+    if (limitError) return json(503, { success: false, message: 'El registro se guardó, pero no se pudo completar el envío. Inténtalo más tarde.' }, origin);
+    return json(200, { success: true }, origin);
   } catch {
-    return json(502, { success: false, message: 'No se pudo completar el envío. Inténtalo de nuevo.' }, origin);
+    return json(502, { success: false, message: 'No se pudo completar el envío del correo. Inténtalo de nuevo.' }, origin);
   } finally {
     clearTimeout(timeout);
   }

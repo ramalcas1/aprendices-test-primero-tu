@@ -190,7 +190,7 @@ const BUTTON =
 function Shell({ children }: { children: ReactNode }) {
   return (
     <main className={SHELL}>
-      <div className="mx-auto w-full max-w-[460px] pb-10">
+      <div className="mx-auto w-full max-w-[460px] pb-10 lg:max-w-5xl">
         <p className="font-serif text-[13px] font-semibold tracking-[0.14em] text-[#6B5D4C] dark:text-[#C9BBA6]">
           APRENDICES · Primero Tú
         </p>
@@ -281,6 +281,7 @@ export default function ResultScreen() {
       diagnosis: estacion?.texto ?? '',
       reto,
       whatsapp: whatsapp.trim(),
+      consent: true,
       imageUrl: estacion?.imagen?.src,
       imageAlt: estacion?.imagen?.alt,
     };
@@ -372,7 +373,7 @@ export default function ResultScreen() {
         TU RESULTADO
       </p>
 
-      <section className={`${CARD} mt-3`}>
+      <section className={`${CARD} mt-3 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:p-10`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C79A3B]/20 blur-3xl"
@@ -381,7 +382,7 @@ export default function ResultScreen() {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
         />
-        {estacion.imagen ? <StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} /> : null}
+        {estacion.imagen ? <div className="relative lg:row-span-2"><StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} /></div> : <div className="hidden lg:block" aria-hidden="true" />}
         <h1 className="relative font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
         <p className={`relative mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
       </section>
@@ -390,13 +391,13 @@ export default function ResultScreen() {
         Este test es una guía de crecimiento personal y no sustituye la atención de un profesional.
       </p>
 
-      <blockquote className="mt-6 rounded-r-[24px] rounded-l-md border-l-4 border-[#B2572B] bg-[#FFFDF8] py-5 pr-5 pl-5 shadow-[0_10px_26px_-22px_rgba(59,47,35,0.5)] dark:bg-[#2A231A]">
+      <blockquote className="mt-6 rounded-r-[24px] rounded-l-md border-l-4 border-[#B2572B] bg-[#FFFDF8] py-5 pr-5 pl-5 shadow-[0_10px_26px_-22px_rgba(59,47,35,0.5)] dark:bg-[#2A231A] lg:mx-auto lg:w-full lg:max-w-5xl lg:px-8">
         <p className="font-serif text-lg font-bold italic leading-snug text-[#3B2F23] dark:text-[#FAF3E6]">
           «{estacion.frase_ancla ?? FRASE_ANCLA}»
         </p>
       </blockquote>
 
-      <section className={`${CARD} mt-6`}>
+      <section className={`${CARD} mt-6 lg:p-8`}>
         <h2 className="font-serif text-xl font-bold leading-snug">Tu reto de hoy:</h2>
         {reto ? (
           <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
@@ -407,7 +408,7 @@ export default function ResultScreen() {
         )}
       </section>
 
-      <section className={`${CARD} mt-6`}>
+      <section className={`${CARD} mt-6 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:p-10`}>
         {enviado ? (
           <div role="status" aria-live="polite">
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
@@ -564,7 +565,7 @@ export default function ResultScreen() {
         </footer>
       </section>
 
-      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">
+      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)] lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-8 lg:p-10">
         <p className="font-serif text-lg font-bold leading-snug">
           Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos y audios
           cortos para llevar en el bolsillo.
@@ -590,7 +591,7 @@ export default function ResultScreen() {
         </a>
       </section>
 
-      {reiniciarTest()}
+      <div className="lg:mx-auto lg:w-full lg:max-w-5xl">{reiniciarTest()}</div>
     </Shell>
   );
 }
