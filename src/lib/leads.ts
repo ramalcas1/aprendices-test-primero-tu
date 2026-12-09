@@ -15,6 +15,9 @@ export interface LeadInput {
   reto?: string;
   /** WhatsApp que dejó la persona, si quiso compartirlo. */
   whatsapp?: string;
+  /** URL pública de la ilustración correspondiente a la estación y al reto. */
+  imageUrl?: string;
+  imageAlt?: string;
 }
 
 /** Envía los datos a Web3Forms y solo resuelve si el servicio confirma success: true. */
@@ -29,6 +32,12 @@ export async function submitLead(input: LeadInput): Promise<void> {
   formData.append('station_id', input.station);
   formData.append('test_result', input.diagnosis ?? '');
   formData.append('reto', input.reto ?? '');
+  if (input.imageUrl) {
+    const imageMarkup = `<p><strong>Imagen del reto resuelto:</strong></p><p><img src="${input.imageUrl}" alt="${input.imageAlt ?? 'Ilustración de la estación correspondiente al reto resuelto'}" style="max-width:100%;height:auto"></p>`;
+    formData.append('image_url', input.imageUrl);
+    formData.append('image_alt', input.imageAlt ?? 'Ilustración de la estación correspondiente al reto resuelto');
+    formData.append('message', imageMarkup);
+  }
 
   let response: Response;
   try {

@@ -5,29 +5,44 @@ import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle, RotateCcw } fro
 import { toast } from 'sonner';
 import { submitLead } from '../lib/leads';
 
-// Cada estación puede llevar su propia frase ancla (si no la tiene, se usa la frase genérica de la marca)
-// y su propia ilustración (hoy solo la Estación 10 y la Estación 11 tienen una).
+// Cada estación lleva su propia frase ancla cuando corresponde y la ilustración de su capítulo.
 const ESTACIONES: Record<
   string,
   { titulo: string; texto: string; frase_ancla?: string; imagen?: { src: string; alt: string } }
 > = {
   nino_interior: {
     titulo: 'Estación 1 · Sanación del Niño Interior',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/e4f3b6301a3aec50f91f40386689bd83d8e20d4673aa06c6d16335ec26b520a0.jpg',
+      alt: 'Acuarela de la Estación 1 · Sanación del Niño Interior',
+    },
     texto:
       'Cuando tus hijos se desbordan, algo muy antiguo se activa en ti: el niño que fuiste, que quizás no tuvo quién lo acompañara. Sanar esa parte de ti es el primer paso para responder desde el adulto que eres, y no desde la herida que cargas.',
   },
   emociones: {
     titulo: 'Estación 2 · Comprendiendo las Emociones',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/e7d801c5bb1dde9e5b825b6164c07f12f999c3088ad64ab659af87d84dd5e7fe.jpg',
+      alt: 'Acuarela de la Estación 2 · Comprendiendo las Emociones',
+    },
     texto:
       'Tus emociones se acumulan como agua sin salida, hasta desbordarse en el peor momento. Aprender a nombrarlas, validarlas y soltarlas a tiempo te ayuda a acompañar mejor las de tus hijos.',
   },
   heridas: {
     titulo: 'Estación 3 · Recordando las Heridas',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/9e3a4e336a46b1660ccc639cc9ff90c24db1ee647b619ebeeebc81c7c3c93693.jpg',
+      alt: 'Acuarela de la Estación 3 · Recordando las Heridas',
+    },
     texto:
       'Hay heridas del pasado que siguen influyendo en cómo reaccionas hoy. Reconocerlas es el primer paso para soltar un peso que ya no te corresponde cargar, y evitar que tus hijos hereden las mismas cicatrices.',
   },
   proceso: {
     titulo: 'Estación 4 · Confiando en el Proceso de la Vida',
+    imagen: {
+      src: 'https://fzfncffjekempswnjilr.supabase.co/storage/v1/object/public/cosmos-code-sites/_assets/p9cdNQcq34XVgvbVHe9smHBKTOS2/9f77d2b0-adfe-44b9-ab44-6a7b64f5bda4/767aff04671d33767b755b5456d8e098ba0ca3d451bdde6b3ff61c91440cf5d6.jpg',
+      alt: 'Acuarela de la Estación 4 · Confiando en el Proceso de la Vida',
+    },
     texto:
       'Vives aferrado/a a que las cosas salgan de forma específica, y eso trae angustia. La crianza no se controla: se acompaña. Soltar el control excesivo te permite respirar y confiar.',
   },
@@ -269,6 +284,8 @@ export default function ResultScreen() {
       diagnosis: estacion?.texto ?? '',
       reto,
       whatsapp: whatsapp.trim(),
+      imageUrl: estacion?.imagen?.src,
+      imageAlt: estacion?.imagen?.alt,
     });
   }
 
