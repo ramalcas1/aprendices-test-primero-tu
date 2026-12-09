@@ -1,10 +1,14 @@
 /**
- * Integración anterior de leads de «Aprendices · Primero Tú» (Google Apps Script).
- * La miniapp actual envía leads a Web3Forms; este archivo se conserva como referencia histórica.
+ * Integración de leads de «Aprendices · Primero Tú» (Google Apps Script).
  *
- * Este código NO se ejecuta desde la miniapp: se pega en el editor de Apps Script
- * vinculado a tu hoja de cálculo de leads. La miniapp solo le envía los datos por POST
- * al Web App publicado (la URL vive en APPS_SCRIPT_ENDPOINT de /src/lib/leads.ts).
+ * Este código NO se ejecuta desde la miniapp ni desde el navegador: lo llama la Edge Function
+ * «submit-lead» de Supabase, por POST con un JSON (name, email, whatsapp, estacion,
+ * test_result, reto), después de guardar el lead en Supabase. La URL /exec del Web App vive
+ * únicamente como secreto APPS_SCRIPT_WEBHOOK_URL de esa función.
+ * Se pega en el editor de Apps Script vinculado a tu hoja de cálculo de leads.
+ *
+ * Compatibilidad: si llegan parámetros de formulario anteriores (nombre, correo, test),
+ * también se aceptan.
  *
  * Qué hace:
  *   1. Agrega una fila a la hoja con el lead y su estación.
@@ -16,7 +20,8 @@
  *   2. Si es la primera vez, ejecuta una vez la función «iniciarEncabezados» para
  *      crear la fila de títulos.
  *   3. En Implementar → Administrar implementaciones, edita el Web App activo y crea una nueva versión.
- *      Conserva la URL /exec que ya usa la miniapp; evita crear otra implementación con URL distinta.
+ *      Conserva la URL /exec que ya tiene el secreto APPS_SCRIPT_WEBHOOK_URL; evita crear otra
+ *      implementación con URL distinta.
  *      · Ejecutar como: yo
  *      · Quién tiene acceso: cualquier persona
  */
@@ -117,15 +122,29 @@ function enviarCorreo(nombre, correo, estacion, reto) {
   });
 }
 
-/** Recibe el envío del formulario de la miniapp. */
+/** Lee el cuerpo JSON de la petición; si no es JSON válido, devuelve un objeto vacío. */
+function leerJson(e) {
+  try {
+    if (e && e.postData && e.postData.contents) {
+      var obj = JSON.parse(e.postData.contents);
+      if (obj && typeof obj === 'object') return obj;
+    }
+  } catch (error) {
+    console.error('Cuerpo JSON no válido: ' + error);
+  }
+  return {};
+}
+
+/** Recibe el envío que reenvía la función submit-lead de Supabase. */
 function doPost(e) {
-  var datos = (e && e.parameter) || {};
-  var nombre = (datos.nombre || '').toString().trim();
-  var correo = (datos.correo || '').toString().trim();
-  var estacion = (datos.estacion || '').toString().trim();
-  var test = (datos.test || datos.diagnostico || '').toString();
-  var reto = (datos.reto || '').toString();
-  var whatsapp = (datos.whatsapp || '').toString();
+  var json = leerJson(e);
+  var params = (e && e.parameter) || {};
+  var nombre = (json.name || params.nombre || '').toString().trim();
+  var correo = (json.email || params.correo || '').toString().trim();
+  var estacion = (json.estacion || params.estacion || '').toString().trim();
+  var test = (json.test_result || params.test || params.diagnostico || '').toString();
+  var reto = (json.reto || params.reto || '').toString();
+  var whatsapp = (json.whatsapp || params.whatsapp || '').toString();
 
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   hoja.appendRow([nombre, correo, estacion, test, reto, whatsapp, new Date()]);

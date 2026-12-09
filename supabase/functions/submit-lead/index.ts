@@ -52,11 +52,6 @@ Deno.serve(async (request) => {
     return json(403, { success: false, message: 'No se pudo validar el origen de la solicitud.' }, '*');
   }
 
-  const authorization = request.headers.get('Authorization');
-  if (!authorization?.startsWith('Bearer ')) {
-    return json(401, { success: false, message: 'No se pudo validar la solicitud.' }, origin);
-  }
-
   const contentLength = Number(request.headers.get('content-length') ?? 0);
   if (contentLength > 16000) {
     return json(413, { success: false, message: 'La solicitud es demasiado grande.' }, origin);
@@ -84,10 +79,9 @@ Deno.serve(async (request) => {
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
   const webhookUrl = Deno.env.get('APPS_SCRIPT_WEBHOOK_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !supabaseAnonKey || !webhookUrl || !serviceRoleKey) {
+  if (!supabaseUrl || !webhookUrl || !serviceRoleKey) {
     return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
   }
 
@@ -99,14 +93,6 @@ Deno.serve(async (request) => {
   }
   if (webhook.protocol !== 'https:' || webhook.hostname !== 'script.google.com' || !webhook.pathname.endsWith('/exec')) {
     return json(503, { success: false, message: 'La configuración del servicio de envío no es válida.' }, origin);
-  }
-
-  const authClient = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: authorization } },
-  });
-  const { data: authData, error: authError } = await authClient.auth.getUser();
-  if (authError || !authData.user) {
-    return json(401, { success: false, message: 'No se pudo validar la solicitud.' }, origin);
   }
 
   const client = createClient(supabaseUrl, serviceRoleKey);
@@ -132,6 +118,12 @@ Deno.serve(async (request) => {
     return json(429, { success: false, message: 'Alcanzaste el límite temporal de envíos. Inténtalo más tarde.' }, origin);
   }
 
+  // Cuenta todos los intentos válidos, también los que fallen después.
+  const { error: limitError } = await client.from('lead_submission_limits').insert({ client_ip: clientIp });
+  if (limitError) {
+    return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
+  }
+
   const input = parsed.data;
   const estacion = input.stationName || input.station;
   const testResult = input.diagnosis || '';
@@ -142,10 +134,11 @@ Deno.serve(async (request) => {
     estacion,
     test_result: testResult,
   };
+  // `reto` solo viaja al webhook (para el correo); no se guarda en la tabla leads.
+  const webhookPayload = { ...payload, reto: input.reto || '' };
 
   const { error: leadError } = await client.from('leads').insert({
     ...payload,
-    test_result: testResult,
     consent: input.consent,
   });
   if (leadError) {
@@ -158,7 +151,7 @@ Deno.serve(async (request) => {
     const upstream = await fetch(webhook.toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(webhookPayload),
       signal: controller.signal,
     });
     if (!upstream.ok) {
@@ -175,10 +168,6 @@ Deno.serve(async (request) => {
       return json(502, { success: false, message: 'Google Apps Script no confirmó el registro. Inténtalo de nuevo.' }, origin);
     }
 
-    const { error: limitError } = await client.from('lead_submission_limits').insert({ client_ip: clientIp });
-    if (limitError) {
-      return json(503, { success: false, message: 'El registro se guardó, pero no se pudo completar el envío. Inténtalo más tarde.' }, origin);
-    }
     return json(200, { success: true }, origin);
   } catch {
     return json(502, { success: false, message: 'No se pudo completar el envío del correo. Inténtalo de nuevo.' }, origin);

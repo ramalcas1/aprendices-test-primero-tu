@@ -34,17 +34,17 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/supabase/functions/submit-lead/index.ts` — valida el envío, guarda el lead y remite los campos de contacto y resultado al webhook privado de Apps Script.
 - `/supabase/migrations/001_lead_submission_limits.sql` — tabla privada para limitar envíos.
 - `/supabase/migrations/002_leads.sql` — tabla privada de leads y tabla privada de límites por IP.
-- `/docs/apps-script-leads.gs` — referencia del Apps Script histórico; verificar que la versión desplegada acepte JSON con `name`, `email`, `whatsapp`, `estacion` y `test_result`.
+- `/docs/apps-script-leads.gs` — Apps Script que recibe el POST JSON (`name`, `email`, `whatsapp`, `estacion`, `test_result`, `reto`) de `submit-lead`, escribe la fila y envía el correo con el audio. Pégalo en Google y crea una nueva versión de la implementación.
 
 ## Envío de leads
 
 La Edge Function `submit-lead` valida el consentimiento, la estación y los campos, registra el lead en `public.leads` y hace POST JSON desde el servidor a la URL leída únicamente mediante `Deno.env.get('APPS_SCRIPT_WEBHOOK_URL')`. Web3Forms y Resend no forman parte de este flujo. El navegador recibe `{ success: true }` solo después de que la función complete el registro y la respuesta HTTP del webhook sea exitosa.
 
-Las tablas mantienen RLS activado y no conceden acceso a `anon` ni `authenticated`; la función usa el JWT del llamante para aplicar permisos RLS y las políticas del backend deben permitir la escritura requerida por la función si se cambia la estrategia de acceso. Las rutas `/` y `/quiz` son públicas y no requieren inicio de sesión.
+Flujo actual: navegador → Edge Function `submit-lead` (Supabase, sin JWT, con validación, campo trampa, origen y límite por IP) → Google Apps Script. Las tablas mantienen RLS activado y no conceden acceso a `anon` ni `authenticated`; solo la función escribe en ellas con la clave de servicio. Las rutas `/` y `/quiz` son públicas y no requieren inicio de sesión.
 
 ## Configuración del backend
 
-Conecta el proyecto de Supabase de esta app en «Conectores». Aplica las migraciones pendientes en orden y despliega `submit-lead` mediante un plan aprobado. Configura `APPS_SCRIPT_WEBHOOK_URL` y `SUPABASE_SERVICE_ROLE_KEY` como secretos de la Edge Function desde el panel de Supabase. La función valida el JWT del usuario y usa la clave privilegiada solo en el servidor para insertar en las tablas con RLS; nunca la incluyas en el cliente ni en el chat.
+Conecta el proyecto de Supabase de esta app en «Conectores». Aplica las migraciones pendientes en orden y despliega `submit-lead` mediante un plan aprobado. Configura `APPS_SCRIPT_WEBHOOK_URL` y `SUPABASE_SERVICE_ROLE_KEY` como secretos de la Edge Function desde el panel de Supabase. La función no exige sesión (la app es pública) y usa la clave privilegiada solo en el servidor para insertar en las tablas con RLS; nunca la incluyas en el cliente ni en el chat.
 
 ## Hotmart
 
