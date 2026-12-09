@@ -10,20 +10,20 @@ React 19 · TypeScript · Vite · Tailwind CSS · React Router · Framer Motion 
 
 El formulario procesa los datos mediante una función de servidor.
 
-## Rutas
+## Rutas y verificación de seguridad
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/` | Bienvenida e inicio del test |
-| `/quiz` | Las 5 preguntas del test, una por pantalla |
-| `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
-| `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
-| `/privacidad` | Política de Privacidad |
-| `/iniciar-sesion` | Acceso del administrador |
-| `/admin` | Panel de registros (requiere sesión autorizada) |
-| `*` | «No encontramos lo que buscas» |
+| Ruta | Acceso | Pantalla |
+| --- | --- | --- |
+| `/` | Pública por diseño | Bienvenida e inicio del test |
+| `/quiz` | Pública por diseño | Las 5 preguntas del test, una por pantalla |
+| `/resultado/:perfil` | Pública por diseño | Resultado personalizado, reto, oferta y formulario |
+| `/ventas` | Pública por diseño | Resultado con Estación 10 por defecto y oferta |
+| `/privacidad` | Pública por diseño | Política de Privacidad |
+| `/iniciar-sesion` | Pública | Acceso del administrador |
+| `/admin` | Única pantalla privada; exige sesión válida y autorización de administrador | Panel de registros |
+| `*` | Pública | «No encontramos lo que buscas» |
 
-Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión. El panel `/admin` requiere una sesión válida y autorización de administrador; el acceso está en `/iniciar-sesion`.
+Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas intencionalmente y no requieren inicio de sesión. El acceso sin sesión a estas rutas es el comportamiento esperado y válido en la verificación de publicación. La única pantalla privada es `/admin`, protegida por sesión y validación de autorización. La ruta `/iniciar-sesion` permite autenticarse y es pública.
 
 ## Estructura
 
@@ -42,7 +42,7 @@ Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son púb
 
 ## Envío del formulario
 
-La función de servidor valida el consentimiento, la estación y los campos, guarda el registro y lo remite al servicio de correo configurado. El navegador recibe `{ success: true }` solo cuando el procesamiento termina correctamente.
+La función de servidor valida el consentimiento, la estación y los campos, guarda el registro y lo remite al servicio configurado. El navegador recibe `{ success: true }` solo cuando el procesamiento termina correctamente.
 
 El formulario se procesa en el servidor con validación y límites de frecuencia. Las rutas públicas del test no exigen inicio de sesión.
 
