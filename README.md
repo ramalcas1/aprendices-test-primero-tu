@@ -20,10 +20,10 @@ El formulario procesa los datos mediante una función de servidor.
 | `/ventas` | Pública por diseño | Resultado con Estación 10 por defecto y oferta |
 | `/privacidad` | Pública por diseño | Política de Privacidad |
 | `/iniciar-sesion` | Pública | Acceso del administrador |
-| `/admin` | Única pantalla privada; exige sesión válida y autorización de administrador | Panel de registros |
+| `/admin` y `/admin/*` | Única pantalla privada; exige sesión válida y autorización de administrador | Panel de registros |
 | `*` | Pública | «No encontramos lo que buscas» |
 
-Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas intencionalmente y no requieren inicio de sesión. El acceso sin sesión a estas rutas es el comportamiento esperado y válido en la verificación de publicación. La única pantalla privada es `/admin`, protegida por sesión y validación de autorización. La ruta `/iniciar-sesion` permite autenticarse y es pública.
+Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas intencionalmente y no requieren inicio de sesión. El acceso sin sesión a estas rutas es el comportamiento esperado y válido en la verificación de publicación. La única pantalla privada es `/admin` (incluidas sus subrutas), protegida por sesión y validación de autorización. La ruta `/iniciar-sesion` permite autenticarse y es pública.
 
 ## Estructura
 
