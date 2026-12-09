@@ -32,7 +32,7 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 - `/docs/apps-script-leads.gs` — integración anterior de Google Apps Script, conservada como referencia; no la usa el flujo actual de leads.
-- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto y WhatsApp a Web3Forms y solo confirma en la app cuando el servidor responde `success: true`.
+- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto, WhatsApp y un enlace legible a la ilustración de esa estación a Web3Forms mediante `FormData` sin encabezados personalizados. La miniapp solo confirma cuando el servidor responde `success: true` y luego muestra la ilustración en la confirmación.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 ## Leads en Google Sheets (Apps Script)
 

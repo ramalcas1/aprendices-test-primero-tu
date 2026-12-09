@@ -407,6 +407,22 @@ export default function ResultScreen() {
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
               Web3Forms confirmó el envío de tus datos y el resultado de tu estación: {estacion.titulo}. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
             </p>
+            {estacion.imagen ? (
+              <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
+                <img
+                  src={estacion.imagen.src}
+                  alt={estacion.imagen.alt}
+                  width="928"
+                  height="1160"
+                  loading="lazy"
+                  decoding="async"
+                  className="block max-h-[320px] w-full object-cover object-center"
+                />
+                <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
+                  Ilustración de tu reto: {estacion.titulo}
+                </figcaption>
+              </figure>
+            ) : null}
           </div>
         ) : (
           <form onSubmit={enviar} noValidate>
@@ -505,9 +521,10 @@ export default function ResultScreen() {
               </p>
             ) : null}
             {errorEnvio ? (
-              <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
-                Web3Forms no confirmó el envío. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario. Detalle: {errorEnvio}
-              </p>
+              <div role="alert" className="mt-4 rounded-xl border border-[#A94438]/35 bg-[#F9E8E4] p-3 text-sm font-medium leading-relaxed text-[#7D2D25] dark:border-[#E5887C]/40 dark:bg-[#3A241F] dark:text-[#F0A69B]">
+                <p>Web3Forms no confirmó el envío. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
+                <p className="mt-2 break-words">Detalle: {errorEnvio}</p>
+              </div>
             ) : null}
 
             <button
