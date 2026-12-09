@@ -8,7 +8,7 @@ Mini app web (lead magnet) de la marca "Aprendices" para padres jóvenes, basada
 
 React 19 · TypeScript · Vite · Tailwind CSS · React Router · Framer Motion · PWA
 
-Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads se envían a Google Sheets.
+Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads se envían a Web3Forms.
 
 ## Rutas
 
@@ -32,13 +32,13 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 - `/docs/apps-script-leads.gs` — integración anterior de Google Apps Script, conservada como referencia; no la usa el flujo actual de leads.
-- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto, WhatsApp y un enlace legible a la ilustración de esa estación a Web3Forms mediante `FormData` sin encabezados personalizados. La miniapp solo confirma cuando el servidor responde `success: true` y luego muestra la ilustración en la confirmación.
+- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto, WhatsApp y un enlace legible a la ilustración de esa estación a Web3Forms mediante POST JSON. La miniapp solo confirma cuando el servidor responde `success: true` y luego muestra la ilustración en la confirmación.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 ## Leads en Google Sheets (Apps Script)
 
-Cada envío válido del formulario final hace un POST JSON a `https://api.web3forms.com/submit` con nombre, correo, estación asignada, identificador de estación, resultado del test, reto y WhatsApp opcional. La app solo muestra la confirmación cuando Web3Forms responde con `success: true`; si la respuesta indica error o no se puede leer, conserva los datos del formulario y permite reintentar.
+Cada envío válido del formulario final hace un POST JSON a `https://api.web3forms.com/submit` con nombre, correo, estación asignada, identificador de estación, resultado del test, reto y WhatsApp opcional. La app solo muestra la confirmación cuando Web3Forms responde con `success: true`; si la respuesta indica error o no se puede leer, conserva los datos del formulario y permite reintentar. La solicitud desde el navegador depende de que el hosting y Web3Forms permitan la conexión entre dominios (CORS).
 
-El asunto configurado es `Nuevo lead y resultado del Test - Primero Tú`. La clave pública de acceso de Web3Forms se configura en `/src/lib/leads.ts`. Esta integración reemplaza el envío activo a Google Apps Script.
+El asunto configurado es `Nuevo lead y resultado del Test - Primero Tú`. La clave de acceso de Web3Forms está en `/src/lib/leads.ts` y se envía desde el cliente. Esta integración reemplaza el envío activo a Google Apps Script.
 
 ## Configuración Hotmart
 

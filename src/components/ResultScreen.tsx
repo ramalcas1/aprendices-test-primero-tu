@@ -3,13 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  buildLeadFields,
-  WEB3FORMS_ACCESS_KEY,
-  WEB3FORMS_ENDPOINT,
-  WEB3FORMS_SUBJECT,
-  type LeadInput,
-} from '../lib/leads';
+import { sendLead, type LeadInput } from '../lib/leads';
 
 // Cada estación lleva su propia frase ancla cuando corresponde y la ilustración de su capítulo.
 const ESTACIONES: Record<
@@ -259,7 +253,6 @@ export default function ResultScreen() {
 
   // Enviamos el lead una sola vez, aunque se pulse el formulario y luego el botón de la oferta.
   const yaEnviado = useRef(false);
-  const leadPendiente = useRef<LeadInput | null>(null);
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -295,7 +288,6 @@ export default function ResultScreen() {
   /** El botón de Hotmart no bloquea la navegación ni duplica un envío ya iniciado. */
   function alPulsarHotmart() {
     if (!yaEnviado.current && !validarNombre(nombre) && !validarCorreo(correo)) {
-      leadPendiente.current = prepararLead(nombre.trim(), correo.trim().toLowerCase());
     }
   }
 
@@ -313,22 +305,31 @@ export default function ResultScreen() {
     }
     if (yaEnviado.current) return;
     yaEnviado.current = true;
-    leadPendiente.current = prepararLead(nombre.trim(), correo.trim().toLowerCase());
+    const lead = prepararLead(nombre.trim(), correo.trim().toLowerCase());
     setEnviando(true);
     setErrorEnvio(null);
-  }
-
-  function confirmarEnvioIframe() {
-    if (!leadPendiente.current) return;
-    leadPendiente.current = null;
-    setNombre('');
-    setCorreo('');
-    setWhatsapp('');
-    setAcepto(false);
-    setEnviado(true);
-    setEnviando(false);
-    setErrorEnvio(null);
-    toast.success('Tu formulario se envió.');
+    void sendLead(lead)
+      .then((result) => {
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+        setNombre('');
+        setCorreo('');
+        setWhatsapp('');
+        setAcepto(false);
+        setEnviado(true);
+        setEnviando(false);
+        setErrorEnvio(null);
+        toast.success('Tu formulario se envió.');
+      })
+      .catch((error: unknown) => {
+        console.error('Error real al enviar el lead a Web3Forms:', error);
+        const detail = error instanceof Error ? error.message : String(error);
+        setErrorEnvio(detail.slice(0, 180));
+        setEnviando(false);
+        yaEnviado.current = false;
+        toast.error(`No pudimos completar el envío: ${detail.slice(0, 120)}`);
+      });
   }
 
   function reiniciarTest() {
@@ -432,25 +433,9 @@ export default function ResultScreen() {
           </div>
         ) : (
           <form
-            action={WEB3FORMS_ENDPOINT}
-            method="POST"
-            target="web3forms_hidden_iframe"
             onSubmit={enviar}
             noValidate
           >
-            <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
-            <input type="hidden" name="subject" value={WEB3FORMS_SUBJECT} />
-            <input type="hidden" name="estacion" value={estacionNombre} />
-            <input type="hidden" name="station_id" value={estacionId} />
-            <input type="hidden" name="test_result" value={estacion?.texto ?? ''} />
-            <input type="hidden" name="reto" value={reto} />
-            <input
-              type="hidden"
-              name="message"
-              value={buildLeadFields(prepararLead(nombre.trim(), correo.trim().toLowerCase())).message}
-            />
-            {estacion?.imagen ? <input type="hidden" name="image_url" value={estacion.imagen.src} /> : null}
-            {estacion?.imagen ? <input type="hidden" name="image_alt" value={estacion.imagen.alt} /> : null}
             <h2 className="font-serif text-xl font-bold leading-snug">
               Recibe tu resultado y el audio de tu estación
             </h2>
@@ -546,6 +531,12 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
+            {errorEnvio ? (
+              <div role="alert" className="mt-5 rounded-xl border border-[#D98A5F] bg-[#F8E8E3] p-3 text-sm leading-relaxed text-[#7D3025]">
+                <p>Web3Forms no confirmó el envío. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
+                <p className="mt-2">Detalle: {errorEnvio}</p>
+              </div>
+            ) : null}
             <button
               type="submit"
               disabled={enviando}
@@ -555,12 +546,7 @@ export default function ResultScreen() {
             </button>
           </form>
         )}
-        <iframe
-          title="Confirmación del envío del formulario"
-          name="web3forms_hidden_iframe"
-          onLoad={confirmarEnvioIframe}
-          style={{ display: 'none' }}
-        />
+
 
         <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428]">
           <p className="font-semibold">tuobog-Aprendices</p>
