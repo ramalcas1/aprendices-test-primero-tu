@@ -19,12 +19,9 @@ El formulario procesa los datos mediante una función de servidor.
 | `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
 | `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
 | `/privacidad` | Política de Privacidad |
-| `/admin` | Panel privado protegido; redirige a inicio de sesión si no hay sesión |
-| `/admin/iniciar-sesion` | Inicio de sesión del área privada |
-| `/admin/registros` | Panel protegido con sesión y autorización explícita |
 | `*` | «No encontramos lo que buscas» |
 
-Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión. `/admin/registros` exige una sesión activa y una autorización en `public.lead_admins`; iniciar sesión por sí solo no concede acceso.
+Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión.
 
 ## Estructura
 
@@ -33,9 +30,6 @@ Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son púb
 - `/src/components/QuizScreen.tsx` — cinco preguntas, progreso, ilustraciones y selección de estación.
 - `/src/components/ResultScreen.tsx` — resultado, reto, formulario con consentimiento, imagen de estación y ofertas.
 - `/src/components/PrivacyScreen.tsx` — política de privacidad.
-- `/src/components/AdminScreen.tsx` — formulario de inicio de sesión.
-- `/src/components/AdminPanel.tsx` — panel privado de registros con control de autorización.
-- `/src/components/ProtectedAdmin.tsx` — verificación de sesión para la ruta del panel.
 - `/src/lib/leads.ts` — envío del formulario a la función de servidor.
 - `/supabase/functions/submit-lead/index.ts` — valida y procesa el formulario desde el servidor.
 - `/supabase/migrations/001_lead_submission_limits.sql` — control de frecuencia.
@@ -47,10 +41,6 @@ Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son púb
 La función de servidor valida el consentimiento, la estación y los campos, guarda el registro y lo remite al servicio de correo configurado. El navegador recibe `{ success: true }` solo cuando el procesamiento termina correctamente.
 
 El formulario se procesa en el servidor con validación y límites de frecuencia. Las rutas públicas del test no exigen inicio de sesión.
-
-## Acceso al panel privado
-
-`/admin` y `/admin/registros` están protegidas por sesión; al visitar `/admin` sin sesión, se redirige a `/admin/iniciar-sesion`. Los registros se muestran en `/admin/registros`, protegido por sesión y por una fila de autorización en `public.lead_admins`. La política de la base de datos limita la consulta de `public.leads` a cuentas autorizadas. La autorización debe asignarse desde el backend de forma controlada; crear una cuenta no concede acceso automáticamente.
 
 ## Configuración del backend
 

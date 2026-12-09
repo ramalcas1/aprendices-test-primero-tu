@@ -34,7 +34,7 @@ export default function AdminScreen() {
       setError('Esta cuenta no está autorizada para acceder al panel.');
       return;
     }
-    navigate('/admin/registros', { replace: true });
+    navigate('/', { replace: true });
   }
 
   return (

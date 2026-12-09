@@ -27,7 +27,8 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   };
 
   render(): ReactNode {
-    if (!this.state.hasError) return this.props.children;
+    const children = (this as unknown as { props: Props }).props.children;
+    if (!this.state.hasError) return children;
 
     return (
       <main className="min-h-screen bg-[#FAF3E6] px-4 py-10 dark:bg-[#1C1712]">
