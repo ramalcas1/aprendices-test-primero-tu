@@ -19,9 +19,11 @@ El formulario procesa los datos mediante una función de servidor.
 | `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
 | `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
 | `/privacidad` | Política de Privacidad |
+| `/admin/iniciar-sesion` | Acceso del administrador |
+| `/admin` | Panel de registros (requiere sesión autorizada) |
 | `*` | «No encontramos lo que buscas» |
 
-Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión.
+Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión. El panel `/admin` requiere una sesión iniciada y autorización de administrador; el acceso está en `/admin/iniciar-sesion`.
 
 ## Estructura
 
@@ -30,6 +32,8 @@ Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son púb
 - `/src/components/QuizScreen.tsx` — cinco preguntas, progreso, ilustraciones y selección de estación.
 - `/src/components/ResultScreen.tsx` — resultado, reto, formulario con consentimiento, imagen de estación y ofertas.
 - `/src/components/PrivacyScreen.tsx` — política de privacidad.
+- `/src/components/AdminScreen.tsx` y `/src/components/AdminPanel.tsx` — acceso y panel privado de registros.
+- `/src/components/ProtectedAdmin.tsx` — guarda de sesión para el panel privado.
 - `/src/lib/leads.ts` — envío del formulario a la función de servidor.
 - `/supabase/functions/submit-lead/index.ts` — valida y procesa el formulario desde el servidor.
 - `/supabase/migrations/001_lead_submission_limits.sql` — control de frecuencia.

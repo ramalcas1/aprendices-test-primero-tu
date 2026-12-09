@@ -5,6 +5,8 @@ import WelcomeScreen from './components/WelcomeScreen';
 import QuizScreen from './components/QuizScreen';
 import ResultScreen from './components/ResultScreen';
 import PrivacyScreen from './components/PrivacyScreen';
+import AdminScreen from './components/AdminScreen';
+import ProtectedAdmin from './components/ProtectedAdmin';
 
 /** Pantalla para direcciones que no existen: nunca una pantalla en blanco. */
 function NotFound() {
@@ -30,11 +32,7 @@ function NotFound() {
   );
 }
 
-/**
- * Recorrido público: bienvenida → 5 preguntas → resultado.
- * Cualquier padre o madre puede hacer el test.
- * Todo el contenido va dentro de una barrera de error.
- */
+/** Recorrido público; el área de registros exige una sesión autorizada. */
 export default function App() {
   return (
     <BrowserRouter>
@@ -45,6 +43,8 @@ export default function App() {
           <Route path="/resultado/:perfil" element={<ResultScreen />} />
           <Route path="/ventas" element={<ResultScreen />} />
           <Route path="/privacidad" element={<PrivacyScreen />} />
+          <Route path="/admin/iniciar-sesion" element={<AdminScreen />} />
+          <Route path="/admin" element={<ProtectedAdmin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>

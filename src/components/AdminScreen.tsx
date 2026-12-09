@@ -34,7 +34,7 @@ export default function AdminScreen() {
       setError('Esta cuenta no está autorizada para acceder al panel.');
       return;
     }
-    navigate('/', { replace: true });
+    navigate('/admin', { replace: true });
   }
 
   return (
