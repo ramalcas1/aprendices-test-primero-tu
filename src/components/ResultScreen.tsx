@@ -247,7 +247,6 @@ export default function ResultScreen() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState(false);
-  const [datosGuardados, setDatosGuardados] = useState(false);
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -258,7 +257,7 @@ export default function ResultScreen() {
       : 'Revisa tu correo: falta el arroba o el dominio (ejemplo: ana@correo.com).';
   }
 
-  /** Registra el lead en Google Sheets mediante el Web App de Apps Script. */
+  /** Envía el lead a Web3Forms y espera la confirmación del servidor. */
   async function enviarDatos(nombreLimpio: string, correoLimpio: string) {
     if (yaEnviado.current) return;
     yaEnviado.current = true;
@@ -297,8 +296,7 @@ export default function ResultScreen() {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
       setEnviado(true);
       setErrorEnvio(false);
-      setDatosGuardados(true);
-      toast.success('El formulario fue enviado. Revisa tu correo y la carpeta de spam para encontrar tu resultado y audio.');
+      toast.success('Web3Forms confirmó el envío de tu resultado.');
     } catch {
       yaEnviado.current = false;
       setErrorEnvio(true);
@@ -388,11 +386,7 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              {datosGuardados
-                ? `El envío de tus datos fue iniciado junto a tu estación: ${estacion.titulo}. El navegador no puede confirmar la entrega del correo; revisa tu bandeja y spam. Tu oferta está justo aquí abajo.`
-                : errorEnvio
-                  ? `No pudimos completar el envío a Google. Inténtalo de nuevo; si el problema continúa, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`
-                  : `El navegador no puede confirmar la respuesta de Google. Revisa tu bandeja y spam; si el audio no llega, contacta a tuobog@gmail.com. Tu oferta está justo aquí abajo.`}
+              Web3Forms confirmó el envío de tus datos y el resultado de tu estación: {estacion.titulo}. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
             </p>
           </div>
         ) : (
@@ -493,7 +487,7 @@ export default function ResultScreen() {
             ) : null}
             {errorEnvio ? (
               <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
-                No se pudo completar el envío. Inténtalo otra vez; si el problema continúa, contacta a tuobog@gmail.com.
+                Web3Forms no confirmó el envío. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario.
               </p>
             ) : null}
 

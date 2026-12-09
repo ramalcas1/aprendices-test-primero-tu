@@ -1,11 +1,7 @@
-// Envía el registro de lead al Web App de Google Apps Script vinculado a Google Sheets.
-
-/**
- * Web App de Google Apps Script que guarda los leads en su hoja de cálculo.
- * Está publicado con acceso para cualquiera que tenga el enlace.
- */
-const APPS_SCRIPT_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbwtXXoj9qLkPJWIL9pLTGcSUkeZhgg8Jnq3iiivOAqzxFMAyi3XayEPWPa4IuMz645H/exec';
+// Envía el registro del lead a Web3Forms y valida la respuesta real del servidor.
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '93a9f248-e436-409a-8d61-94306e72e41c';
+const WEB3FORMS_SUBJECT = 'Nuevo lead y resultado del Test - Primero Tú';
 
 export interface LeadInput {
   name: string;
@@ -21,38 +17,37 @@ export interface LeadInput {
   whatsapp?: string;
 }
 
-/** Envía el lead con sendBeacon y usa fetch opaco como respaldo si no puede encolarlo. */
-function sendToAppsScript(input: LeadInput): void {
+/** Envía los datos a Web3Forms y solo resuelve si el servicio confirma success: true. */
+export async function submitLead(input: LeadInput): Promise<void> {
   const payload = {
-    nombre: input.name,
-    correo: input.email,
-    estacion: input.stationName ?? input.station,
-    test: input.diagnosis ?? '',
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: WEB3FORMS_SUBJECT,
+    name: input.name,
+    email: input.email,
+    station: input.stationName ?? input.station,
+    station_id: input.station,
+    test_result: input.diagnosis ?? '',
     reto: input.reto ?? '',
     whatsapp: input.whatsapp ?? '',
   };
-  const body = new URLSearchParams(payload);
 
+  const response = await fetch(WEB3FORMS_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  let result: { success?: boolean; message?: string };
   try {
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const queued = navigator.sendBeacon(APPS_SCRIPT_ENDPOINT, body);
-      if (queued) return;
-    }
+    result = await response.json();
   } catch {
-    // Si el navegador no permite encolar el beacon, se intenta el envío alternativo.
+    throw new Error('Web3Forms devolvió una respuesta que no se pudo leer.');
   }
 
-  void fetch(APPS_SCRIPT_ENDPOINT, {
-    method: 'POST',
-    mode: 'no-cors',
-    body,
-    keepalive: true,
-  }).catch(() => {
-    // La app no puede leer la respuesta opaca; el formulario no se bloquea por ello.
-  });
-}
-
-/** Dispara el envío en segundo plano; no confirma el guardado ni la entrega del correo. */
-export async function submitLead(input: LeadInput): Promise<void> {
-  sendToAppsScript(input);
+  if (!response.ok || result.success !== true) {
+    throw new Error(result.message || 'Web3Forms no confirmó el envío.');
+  }
 }

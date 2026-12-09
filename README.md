@@ -31,22 +31,14 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/ResultScreen.tsx` — calcula la categoría ganadora (desempate: la primera categoría en alcanzar el máximo) y muestra, en este orden: el resultado de la estación (11 en total, cada una con su frase ancla cuando la tiene), el reto de hoy tomado del audiolibro, el formulario de correo (nombre, correo, WhatsApp opcional y consentimiento obligatorio, con enlace a la Política de Privacidad) con el pie de identificación de la empresa (tuobog-Aprendices · tuobog@gmail.com) y, al final, la tarjeta oscura de oferta con el botón a Hotmart.
 - `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
-- `/docs/apps-script-leads.gs` — código del Web App de Google Apps Script: guarda el lead en la hoja y envía el correo con la estación, el reto de hoy y el enlace individual al audio de esa estación (objeto `AUDIOS_ESTACION`, con el número 1 a 11 como clave).
-- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación y texto del test al Web App de Google Apps Script (Google Sheets), en segundo plano.
+- `/docs/apps-script-leads.gs` — integración anterior de Google Apps Script, conservada como referencia; no la usa el flujo actual de leads.
+- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto y WhatsApp a Web3Forms y solo confirma en la app cuando el servidor responde `success: true`.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 ## Leads en Google Sheets (Apps Script)
 
-Cada envío del formulario final hace un POST, en segundo plano, al Web App de Google Apps Script publicado por el dueño de la app. El Web App guarda en su hoja de cálculo:
+Cada envío válido del formulario final hace un POST JSON a `https://api.web3forms.com/submit` con nombre, correo, estación asignada, identificador de estación, resultado del test, reto y WhatsApp opcional. La app solo muestra la confirmación cuando Web3Forms responde con `success: true`; si la respuesta indica error o no se puede leer, conserva los datos del formulario y permite reintentar.
 
-- `nombre`, `correo`, `estacion` (nombre de la estación, sin el prefijo "Estación 1 ·"), `test` (el texto mostrado en pantalla), `reto` (el reto de hoy de esa estación), `whatsapp` (opcional) y `fecha`.
-
-La petición usa `mode: 'no-cors'` con cuerpo URL-encoded: un Web App de Apps Script no devuelve cabeceras CORS legibles, así que la respuesta llega opaca y no confirma el resultado del guardado.
-
-El enlace del Web App vive en la constante `APPS_SCRIPT_ENDPOINT` de `/src/lib/leads.ts`; para cambiarlo, publica de nuevo el Web App y sustituye esa constante.
-
-El correo automático (estación, reto de hoy y enlace individual al audio de esa estación) lo envía el propio Apps Script. El código listo para pegar está en `/docs/apps-script-leads.gs`; si tu Web App todavía no lo incluye, pégalo y vuelve a implementar.
-
-Los 11 enlaces de audio viven en el objeto `AUDIOS_ESTACION` de `/docs/apps-script-leads.gs`, con el número de la estación (1 a 11) como clave. Para cambiar un audio, sustituye solo su URL y vuelve a implementar el Web App.
+El asunto configurado es `Nuevo lead y resultado del Test - Primero Tú`. La clave pública de acceso de Web3Forms se configura en `/src/lib/leads.ts`. Esta integración reemplaza el envío activo a Google Apps Script.
 
 ## Configuración Hotmart
 
