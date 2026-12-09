@@ -162,10 +162,10 @@ Deno.serve(async (request) => {
     try {
       webhookResult = await upstream.json();
     } catch {
-      // Apps Script puede redirigir a una respuesta que no expone JSON.
+      // El servicio externo puede redirigir a una respuesta sin JSON.
     }
     if (webhookResult?.ok === false) {
-      return json(502, { success: false, message: 'Google Apps Script no confirmó el registro. Inténtalo de nuevo.' }, origin);
+      return json(502, { success: false, message: 'El servicio externo no confirmó el registro. Inténtalo de nuevo.' }, origin);
     }
 
     return json(200, { success: true }, origin);

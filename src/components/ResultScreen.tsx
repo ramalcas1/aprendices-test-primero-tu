@@ -208,7 +208,7 @@ function StationIllustration({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <div className="relative mb-5 w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22]">
+    <div className="relative mb-5 w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] min-h-[220px] lg:min-h-[360px]">
       <img
         src={src}
         alt={alt}
@@ -217,8 +217,8 @@ function StationIllustration({ src, alt }: { src: string; alt: string }) {
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className="block h-auto w-full object-contain"
-        style={{ aspectRatio: '4 / 5' }}
+        className="block h-auto min-h-[220px] w-full object-contain lg:min-h-[360px]"
+        style={{ aspectRatio: '4 / 5', minHeight: '220px' }}
       />
     </div>
   );
@@ -239,7 +239,7 @@ export default function ResultScreen() {
     location.pathname === '/ventas' && !ESTACIONES[estacionId] ? 'futuro' : estacionId;
   const estacion = ESTACIONES[estacionIdFinal];
 
-  // Nombre de la estación sin el prefijo ("Estación 1 · ") para el registro del lead.
+  // Nombre de la estación sin el prefijo ("Estación 1 · ") para el formulario.
   const estacionNombre = estacion ? estacion.titulo.split('·').slice(1).join('·').trim() || estacion.titulo : '';
 
   // Número de la estación (1 a 11) y su reto de hoy, tomado del audiolibro oficial.
@@ -251,7 +251,7 @@ export default function ResultScreen() {
     `Hola, hice el test y mi estación es la ${numeroEstacion}`,
   )}`;
 
-  // Enviamos el lead una sola vez, aunque se pulse el formulario y luego el botón de la oferta.
+  // Evitamos repetir el envío si se pulsa varias veces.
   const yaEnviado = useRef(false);
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
@@ -325,7 +325,7 @@ export default function ResultScreen() {
         toast.success('Tu formulario se envió.');
       })
       .catch((error: unknown) => {
-        console.error('Error real al enviar el lead a Web3Forms:', error);
+        console.error('Error real al enviar el formulario:', error);
         const detail = error instanceof Error ? error.message : String(error);
         setErrorEnvio(detail.slice(0, 180));
         setEnviando(false);
@@ -382,7 +382,11 @@ export default function ResultScreen() {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
         />
-        {estacion.imagen ? <div className="relative lg:row-span-2"><StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} /></div> : <div className="hidden lg:block" aria-hidden="true" />}
+        {estacion.imagen ? (
+          <div className="relative lg:row-span-2">
+            <StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} />
+          </div>
+        ) : <div className="hidden lg:block" aria-hidden="true" />}
         <h1 className="relative font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
         <p className={`relative mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
       </section>
@@ -397,7 +401,7 @@ export default function ResultScreen() {
         </p>
       </blockquote>
 
-      <section className={`${CARD} mt-6 lg:p-8`}>
+      <section className={`${CARD} mt-6 lg:mx-auto lg:w-full lg:max-w-5xl lg:p-8`}>
         <h2 className="font-serif text-xl font-bold leading-snug">Tu reto de hoy:</h2>
         {reto ? (
           <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
@@ -436,9 +440,9 @@ export default function ResultScreen() {
         ) : (
           <form onSubmit={enviar} noValidate>
             <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-              <label htmlFor="lead-website">Deja este campo vacío</label>
+              <label htmlFor="form-website">Deja este campo vacío</label>
               <input
-                id="lead-website"
+                id="form-website"
                 name="website"
                 type="text"
                 tabIndex={-1}
@@ -451,11 +455,11 @@ export default function ResultScreen() {
               Recibe tu resultado y el audio de tu estación
             </h2>
             <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Te lo enviamos por correo, gratis.</p>
-            <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
+            <label htmlFor="form-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
             </label>
             <input
-              id="lead-nombre"
+              id="form-nombre"
               name="name"
               type="text"
               autoComplete="name"
@@ -474,11 +478,11 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
-            <label htmlFor="lead-correo" className="mt-5 block text-sm font-semibold">
+            <label htmlFor="form-correo" className="mt-5 block text-sm font-semibold">
               Correo
             </label>
             <input
-              id="lead-correo"
+              id="form-correo"
               name="email"
               type="email"
               inputMode="email"
@@ -498,11 +502,11 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
-            <label htmlFor="lead-whatsapp" className="mt-5 block text-sm font-semibold">
+            <label htmlFor="form-whatsapp" className="mt-5 block text-sm font-semibold">
               WhatsApp <span className="font-normal">(opcional)</span>
             </label>
             <input
-              id="lead-whatsapp"
+              id="form-whatsapp"
               name="whatsapp"
               type="tel"
               inputMode="tel"
@@ -515,7 +519,7 @@ export default function ResultScreen() {
 
             <div className="mt-5 flex items-start gap-3">
               <input
-                id="lead-acepto"
+                id="form-consentimiento"
                 name="acepto"
                 type="checkbox"
                 checked={acepto}
@@ -524,7 +528,7 @@ export default function ResultScreen() {
                 aria-describedby={errores.acepto ? 'error-acepto' : undefined}
                 className="mt-1 h-5 w-5 shrink-0 rounded border border-[#E4D8C2] accent-[#3A4230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3B] dark:accent-[#C79A3B]"
               />
-              <label htmlFor="lead-acepto" className="text-sm leading-relaxed">
+              <label htmlFor="form-consentimiento" className="text-sm leading-relaxed">
                 Acepto la{' '}
                 <Link
                   to="/privacidad"
@@ -544,7 +548,7 @@ export default function ResultScreen() {
 
             {errorEnvio ? (
               <div role="alert" className="mt-5 rounded-xl border border-[#D98A5F] bg-[#F8E8E3] p-3 text-sm leading-relaxed text-[#7D3025]">
-                <p>Web3Forms no confirmó el envío. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
+                <p>No se pudo confirmar el envío. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
                 <p className="mt-2">Detalle: {errorEnvio}</p>
               </div>
             ) : null}
@@ -559,7 +563,7 @@ export default function ResultScreen() {
         )}
 
 
-        <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428]">
+        <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428] lg:col-span-2">
           <p className="font-semibold">tuobog-Aprendices</p>
           <p className={MUTED}>Contacto: info.tuobog@gmail.com</p>
         </footer>

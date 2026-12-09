@@ -36,7 +36,7 @@ export default function PrivacyScreen() {
           </p>
 
           <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-          <div className="space-y-8">
+          <section className="space-y-8">
           <section>
           <h2 className="font-serif text-xl leading-snug font-bold">Qué datos recogemos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
@@ -67,7 +67,15 @@ export default function PrivacyScreen() {
             misma dirección puedes escribir para acceder, corregir o eliminar tus datos.
           </p>
           </section>
-          </div>
+          </section>
+          <section className="space-y-8">
+          <section>
+          <h2 className="font-serif text-xl leading-snug font-bold">Cómo protegemos la información</h2>
+          <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
+            Usamos los datos únicamente para gestionar tu resultado, enviarte el audio y atender tus solicitudes. Puedes pedir su consulta, corrección o eliminación escribiendo a tuobog@gmail.com.
+          </p>
+          </section>
+          </section>
           </div>
 
           <div className="mt-10 border-t border-[#E4D8C2] pt-5 text-sm leading-relaxed dark:border-[#3D3428]">

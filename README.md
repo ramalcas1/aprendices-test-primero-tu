@@ -2,13 +2,13 @@
 
 ## Descripción
 
-Mini app web (lead magnet) de la marca «Aprendices · Primero Tú» para padres jóvenes, basada en el e-book «¡Primero Tú!» (11 estaciones + audiolibro). Test interactivo que deriva a la compra en Hotmart. Estética minimalista, cálida, acuarela/editorial.
+Mini app web de la marca «Aprendices · Primero Tú» para padres jóvenes, basada en el e-book «¡Primero Tú!» (11 estaciones + audiolibro). Test interactivo que deriva a la compra en Hotmart. Estética minimalista, cálida, acuarela/editorial.
 
 ## Stack
 
 React 19 · TypeScript · Vite · Tailwind CSS · React Router · Framer Motion · PWA · Supabase Edge Functions
 
-El envío de leads guarda los datos en Supabase y reenvía los campos necesarios al Google Apps Script configurado mediante el secreto `APPS_SCRIPT_WEBHOOK_URL`.
+El formulario procesa los datos mediante una función de servidor.
 
 ## Rutas
 
@@ -30,21 +30,20 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/QuizScreen.tsx` — cinco preguntas, progreso, ilustraciones y selección de estación.
 - `/src/components/ResultScreen.tsx` — resultado, reto, formulario con consentimiento, imagen de estación y ofertas.
 - `/src/components/PrivacyScreen.tsx` — política de privacidad.
-- `/src/lib/leads.ts` — llamada a la Edge Function `submit-lead`.
-- `/supabase/functions/submit-lead/index.ts` — valida el envío, guarda el lead y remite los campos de contacto y resultado al webhook privado de Apps Script.
-- `/supabase/migrations/001_lead_submission_limits.sql` — tabla privada para limitar envíos.
-- `/supabase/migrations/002_leads.sql` — tabla privada de leads y tabla privada de límites por IP.
-- `/docs/apps-script-leads.gs` — Apps Script que recibe el POST JSON (`name`, `email`, `whatsapp`, `estacion`, `test_result`, `reto`) de `submit-lead`, escribe la fila y envía el correo con el audio. Pégalo en Google y crea una nueva versión de la implementación.
+- `/src/lib/leads.ts` — envío del formulario a la función de servidor.
+- `/supabase/functions/submit-lead/index.ts` — valida y procesa el formulario desde el servidor.
+- `/supabase/migrations/001_lead_submission_limits.sql` — control de frecuencia.
+- `/supabase/migrations/002_leads.sql` — almacenamiento de registros y control de frecuencia.
 
-## Envío de leads
+## Envío del formulario
 
-La Edge Function `submit-lead` valida el consentimiento, la estación y los campos, registra el lead en `public.leads` y hace POST JSON desde el servidor a la URL leída únicamente mediante `Deno.env.get('APPS_SCRIPT_WEBHOOK_URL')`. Web3Forms y Resend no forman parte de este flujo. El navegador recibe `{ success: true }` solo después de que la función complete el registro y la respuesta HTTP del webhook sea exitosa.
+La función de servidor valida el consentimiento, la estación y los campos, guarda el registro y lo remite al servicio de correo configurado. El navegador recibe `{ success: true }` solo cuando el procesamiento termina correctamente.
 
-Flujo actual: navegador → Edge Function `submit-lead` (Supabase, sin JWT, con validación, campo trampa, origen y límite por IP) → Google Apps Script. Las tablas mantienen RLS activado y no conceden acceso a `anon` ni `authenticated`; solo la función escribe en ellas con la clave de servicio. Las rutas `/` y `/quiz` son públicas y no requieren inicio de sesión.
+Las rutas `/` y `/quiz` son públicas y no requieren inicio de sesión. El formulario se procesa en el servidor con validación y límites de frecuencia.
 
 ## Configuración del backend
 
-Conecta el proyecto de Supabase de esta app en «Conectores». Aplica las migraciones pendientes en orden y despliega `submit-lead` mediante un plan aprobado. Configura `APPS_SCRIPT_WEBHOOK_URL` y `SUPABASE_SERVICE_ROLE_KEY` como secretos de la Edge Function desde el panel de Supabase. La función no exige sesión (la app es pública) y usa la clave privilegiada solo en el servidor para insertar en las tablas con RLS; nunca la incluyas en el cliente ni en el chat.
+Conecta el proyecto de Supabase de esta app en «Conectores», aplica las migraciones pendientes y despliega la función de servidor mediante un plan aprobado. Las credenciales de servidor se configuran únicamente en el panel de Supabase; nunca las incluyas en el código del navegador.
 
 ## Hotmart
 

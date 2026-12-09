@@ -31,8 +31,8 @@ function NotFound() {
 }
 
 /**
- * Recorrido público del lead magnet: bienvenida → 5 preguntas → resultado.
- * No hay inicio de sesión: cualquier padre o madre puede hacer el test.
+ * Recorrido público: bienvenida → 5 preguntas → resultado.
+ * Cualquier padre o madre puede hacer el test.
  * Todo el contenido va dentro de una barrera de error.
  */
 export default function App() {

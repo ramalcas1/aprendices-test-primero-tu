@@ -65,12 +65,12 @@ export default function WelcomeScreen() {
 
   return (
     <main className="min-h-screen w-full bg-[#FAF3E6] px-4 py-8 dark:bg-[#1F1B16]">
-      <div className="mx-auto w-full max-w-[460px]">
+      <div className="mx-auto w-full max-w-[460px] lg:max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: reduce ? 0 : 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-8"
         >
           {/* Marca */}
           <header className="flex items-center justify-between gap-3">
@@ -80,17 +80,17 @@ export default function WelcomeScreen() {
           </header>
 
           {/* Héroe */}
-          <section className="overflow-hidden rounded-[28px] bg-[#FFFDF8] shadow-[0_12px_32px_rgba(59,47,35,0.10)] dark:bg-[#262119] dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
-            <div className="aspect-[4/3] w-full">
+          <section className="overflow-hidden rounded-[28px] bg-[#FFFDF8] shadow-[0_12px_32px_rgba(59,47,35,0.10)] dark:bg-[#262119] dark:shadow-[0_12px_32px_rgba(0,0,0,0.35)] lg:row-span-2">
+            <div className="aspect-[4/3] w-full lg:aspect-[4/5]">
               <AtticWatercolor />
             </div>
 
-            <div className="flex flex-col gap-4 p-6">
+            <div className="flex flex-col gap-4 p-6 lg:p-8">
               <p className="text-[13px] font-semibold tracking-[0.14em] text-[#B2572B] uppercase dark:text-[#D98A5F]">
                 TEST GRATUITO
               </p>
 
-              <h1 className="font-[Georgia,'Times_New_Roman',serif] text-[32px] leading-[1.2] font-bold text-[#3B2F23] dark:text-[#F3E9D8]">
+              <h1 className="font-[Georgia,'Times_New_Roman',serif] text-[32px] leading-[1.2] font-bold text-[#3B2F23] dark:text-[#F3E9D8] lg:text-4xl">
                 ¿Cuánto te estás dejando de lado en la crianza de tus hijos?
               </h1>
 
@@ -116,7 +116,7 @@ export default function WelcomeScreen() {
           {/* Cómo funciona */}
           <section
             aria-labelledby="como-funciona"
-            className="rounded-[28px] bg-[#FFFDF8] p-6 shadow-[0_8px_24px_rgba(59,47,35,0.07)] dark:bg-[#262119] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+            className="rounded-[28px] bg-[#FFFDF8] p-6 shadow-[0_8px_24px_rgba(59,47,35,0.07)] dark:bg-[#262119] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)] lg:p-8"
           >
             <h2
               id="como-funciona"
@@ -148,7 +148,7 @@ export default function WelcomeScreen() {
           </section>
 
           {/* Frase ancla */}
-          <p className="px-2 text-center font-[Georgia,'Times_New_Roman',serif] text-[18px] leading-[1.4] font-bold text-[#B2572B] italic dark:text-[#D98A5F]">
+          <p className="px-2 text-center font-[Georgia,'Times_New_Roman',serif] text-[18px] leading-[1.4] font-bold text-[#B2572B] italic dark:text-[#D98A5F] lg:col-span-2">
             No vienes a ser perfecto. Vienes a ser aprendiz.
           </p>
         </motion.div>

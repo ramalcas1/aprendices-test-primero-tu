@@ -1,5 +1,5 @@
-# Envío de leads
+# Envío del formulario
 
-- La clave de Web3Forms nunca debe estar en código del cliente; solo se lee como secreto desde la Edge Function.
-- El formulario de resultados solo muestra éxito cuando Web3Forms confirma el envío.
-- Envíos públicos deben validar y limitarse en el servidor, con protección contra bots; los datos de leads no se guardan en una tabla pública.
+- Las credenciales de servicios externos nunca van en el código del navegador; se leen solo como secretos en la función del servidor.
+- El formulario de resultados solo muestra éxito cuando el servicio confirma el envío.
+- Los envíos públicos se validan y limitan en el servidor, con protección contra bots; los datos no se exponen desde el navegador.
