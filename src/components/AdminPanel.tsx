@@ -21,11 +21,16 @@ export default function AdminPanel() {
     async function checkAccess() {
       const { data } = await supabase!.auth.getSession();
       if (!active) return;
-      if (!data.session) { navigate('/admin/iniciar-sesion', { replace: true }); setLoading(false); return; }
+      if (!data.session) { navigate('/iniciar-sesion', { replace: true }); setLoading(false); return; }
       setSession(data.session);
       const { data: access, error: accessError } = await supabase!.from('lead_admins').select('user_id').eq('user_id', data.session.user.id).maybeSingle();
       if (!active) return;
-      if (accessError || !access) { setError('Esta cuenta no tiene autorización para consultar los registros.'); setLoading(false); return; }
+      if (accessError || !access) {
+        await supabase!.auth.signOut();
+        navigate('/iniciar-sesion', { replace: true });
+        setLoading(false);
+        return;
+      }
       const { data: rows, error: queryError } = await supabase!.from('leads').select('id, created_at, name, email, whatsapp, estacion, test_result').order('created_at', { ascending: false });
       if (!active) return;
       if (queryError) setError('No se pudieron cargar los registros. Inténtalo de nuevo más tarde.');
@@ -34,12 +39,12 @@ export default function AdminPanel() {
     }
     void checkAccess();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, current) => {
-      if (!current && active) navigate('/admin/iniciar-sesion', { replace: true });
+      if (!current && active) navigate('/iniciar-sesion', { replace: true });
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, [navigate]);
 
-  async function signOut() { if (supabase) { await supabase.auth.signOut(); navigate('/admin/iniciar-sesion', { replace: true }); } }
+  async function signOut() { if (supabase) { await supabase.auth.signOut(); navigate('/iniciar-sesion', { replace: true }); } }
   if (loading) return <main className="min-h-screen bg-[#FAF3E6] px-4 py-10 dark:bg-[#1E1913]"><p className="mx-auto max-w-5xl text-base">Verificando acceso…</p></main>;
   if (!session) return null;
 

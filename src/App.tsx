@@ -43,8 +43,9 @@ export default function App() {
           <Route path="/resultado/:perfil" element={<ResultScreen />} />
           <Route path="/ventas" element={<ResultScreen />} />
           <Route path="/privacidad" element={<PrivacyScreen />} />
-          <Route path="/admin/iniciar-sesion" element={<AdminScreen />} />
+          <Route path="/iniciar-sesion" element={<AdminScreen />} />
           <Route path="/admin" element={<ProtectedAdmin />} />
+          <Route path="/admin/*" element={<ProtectedAdmin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>

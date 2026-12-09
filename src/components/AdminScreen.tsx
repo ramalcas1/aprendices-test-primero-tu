@@ -22,19 +22,34 @@ export default function AdminScreen() {
     }
     setBusy(true);
     setError('');
-    const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (authError) {
-      setError('No pudimos iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.');
-      return;
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (authError) {
+        setError('No pudimos iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.');
+        return;
+      }
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user) {
+        await supabase.auth.signOut();
+        setError('No pudimos verificar la sesión. Inténtalo de nuevo.');
+        return;
+      }
+      const { data: access, error: accessError } = await supabase
+        .from('lead_admins')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+      if (accessError || !access) {
+        await supabase.auth.signOut();
+        setError('Esta cuenta no está autorizada para acceder al panel.');
+        return;
+      }
+      navigate('/admin', { replace: true });
+    } catch {
+      setError('No pudimos verificar la sesión. Comprueba tu conexión e inténtalo de nuevo.');
+    } finally {
+      setBusy(false);
     }
-    const { data: access, error: accessError } = await supabase.from('lead_admins').select('user_id').eq('user_id', (await supabase.auth.getUser()).data.user?.id ?? '').maybeSingle();
-    if (accessError || !access) {
-      await supabase.auth.signOut();
-      setError('Esta cuenta no está autorizada para acceder al panel.');
-      return;
-    }
-    navigate('/admin', { replace: true });
   }
 
   return (

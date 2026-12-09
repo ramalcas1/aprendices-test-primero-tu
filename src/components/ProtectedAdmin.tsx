@@ -18,6 +18,6 @@ export default function ProtectedAdmin() {
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
   if (checking) return <main className="min-h-screen bg-[#FAF3E6] px-4 py-10 text-[#3B2F23] dark:bg-[#1E1913] dark:text-[#FAF3E6]"><p className="mx-auto max-w-[460px] text-base">Verificando acceso…</p></main>;
-  if (!session) return <Navigate to="/admin/iniciar-sesion" replace />;
+  if (!session) return <Navigate to="/iniciar-sesion" replace />;
   return <AdminPanel />;
 }

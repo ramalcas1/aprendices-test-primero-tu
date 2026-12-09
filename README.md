@@ -19,11 +19,11 @@ El formulario procesa los datos mediante una función de servidor.
 | `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
 | `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
 | `/privacidad` | Política de Privacidad |
-| `/admin/iniciar-sesion` | Acceso del administrador |
+| `/iniciar-sesion` | Acceso del administrador |
 | `/admin` | Panel de registros (requiere sesión autorizada) |
 | `*` | «No encontramos lo que buscas» |
 
-Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión. El panel `/admin` requiere una sesión iniciada y autorización de administrador; el acceso está en `/admin/iniciar-sesion`.
+Las rutas `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son públicas y no requieren inicio de sesión. El panel `/admin` requiere una sesión válida y autorización de administrador; el acceso está en `/iniciar-sesion`.
 
 ## Estructura
 
