@@ -5,6 +5,8 @@ import WelcomeScreen from './components/WelcomeScreen';
 import QuizScreen from './components/QuizScreen';
 import ResultScreen from './components/ResultScreen';
 import PrivacyScreen from './components/PrivacyScreen';
+import AdminScreen from './components/AdminScreen';
+import ProtectedAdmin from './components/ProtectedAdmin';
 
 /** Pantalla para direcciones que no existen: nunca una pantalla en blanco. */
 function NotFound() {
@@ -45,6 +47,8 @@ export default function App() {
           <Route path="/resultado/:perfil" element={<ResultScreen />} />
           <Route path="/ventas" element={<ResultScreen />} />
           <Route path="/privacidad" element={<PrivacyScreen />} />
+          <Route path="/admin" element={<AdminScreen />} />
+          <Route path="/admin/registros" element={<ProtectedAdmin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
