@@ -246,7 +246,7 @@ export default function ResultScreen() {
   const [errores, setErrores] = useState<{ nombre?: string; correo?: string; acepto?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
-  const [errorEnvio, setErrorEnvio] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -295,12 +295,14 @@ export default function ResultScreen() {
     try {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
       setEnviado(true);
-      setErrorEnvio(false);
+      setErrorEnvio(null);
       toast.success('Web3Forms confirmó el envío de tu resultado.');
-    } catch {
+    } catch (error) {
+      console.error('Error al enviar el formulario de resultados:', error);
       yaEnviado.current = false;
-      setErrorEnvio(true);
-      toast.error('No pudimos iniciar el envío. Revisa tu conexión e inténtalo de nuevo.');
+      const detalle = error instanceof Error ? error.message : String(error);
+      setErrorEnvio(detalle.slice(0, 180));
+      toast.error(`No pudimos completar el envío: ${detalle.slice(0, 120)}`);
     } finally {
       setEnviando(false);
     }
@@ -487,7 +489,7 @@ export default function ResultScreen() {
             ) : null}
             {errorEnvio ? (
               <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
-                Web3Forms no confirmó el envío. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario.
+                Web3Forms no confirmó el envío. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario. Detalle: {errorEnvio}
               </p>
             ) : null}
 

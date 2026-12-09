@@ -19,35 +19,40 @@ export interface LeadInput {
 
 /** Envía los datos a Web3Forms y solo resuelve si el servicio confirma success: true. */
 export async function submitLead(input: LeadInput): Promise<void> {
-  const payload = {
-    access_key: WEB3FORMS_ACCESS_KEY,
-    subject: WEB3FORMS_SUBJECT,
-    name: input.name,
-    email: input.email,
-    station: input.stationName ?? input.station,
-    station_id: input.station,
-    test_result: input.diagnosis ?? '',
-    reto: input.reto ?? '',
-    whatsapp: input.whatsapp ?? '',
-  };
+  const formData = new FormData();
+  formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+  formData.append('subject', WEB3FORMS_SUBJECT);
+  formData.append('name', input.name);
+  formData.append('email', input.email);
+  formData.append('whatsapp', input.whatsapp ?? '');
+  formData.append('estacion', input.stationName ?? input.station);
+  formData.append('station_id', input.station);
+  formData.append('test_result', input.diagnosis ?? '');
+  formData.append('reto', input.reto ?? '');
 
-  const response = await fetch(WEB3FORMS_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+  let response: Response;
+  try {
+    response = await fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: formData,
+    });
+  } catch (error) {
+    console.error('Error de red al enviar a Web3Forms:', error);
+    throw error instanceof Error ? error : new Error(String(error));
+  }
 
   let result: { success?: boolean; message?: string };
   try {
     result = await response.json();
-  } catch {
-    throw new Error('Web3Forms devolvió una respuesta que no se pudo leer.');
+  } catch (error) {
+    console.error('No se pudo leer la respuesta de Web3Forms:', error);
+    throw new Error('No se pudo leer la respuesta del servidor.');
   }
 
   if (!response.ok || result.success !== true) {
-    throw new Error(result.message || 'Web3Forms no confirmó el envío.');
+    const error = new Error(result.message || `Web3Forms respondió con HTTP ${response.status}.`);
+    console.error('Web3Forms no confirmó el envío:', error, result);
+    throw error;
   }
 }
