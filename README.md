@@ -8,7 +8,7 @@ Mini app web (lead magnet) de la marca "Aprendices" para padres jóvenes, basada
 
 React 19 · TypeScript · Vite · Tailwind CSS · React Router · Framer Motion · PWA
 
-Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads se envían a Web3Forms.
+La app usa una función de Supabase Edge para enviar leads a Web3Forms. La clave de acceso vive como secreto del servidor y no se incluye en el cliente.
 
 ## Rutas
 
@@ -32,21 +32,21 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 - `/docs/apps-script-leads.gs` — integración anterior de Google Apps Script, conservada como referencia; no la usa el flujo actual de leads.
-- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto, WhatsApp y un enlace legible a la ilustración de esa estación a Web3Forms mediante POST JSON. La miniapp solo confirma cuando el servidor responde `success: true` y luego muestra la ilustración en la confirmación.
+- `/src/lib/leads.ts` — envía nombre, correo, estación, resultado del test, reto, WhatsApp e ilustración a la Edge Function `submit-lead`; solo confirma si el servidor responde `success: true`.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
-## Leads en Google Sheets (Apps Script)
+## Envío de leads
 
-Cada envío válido del formulario final hace un POST JSON a `https://api.web3forms.com/submit` con nombre, correo, estación asignada, identificador de estación, resultado del test, reto y WhatsApp opcional. La app solo muestra la confirmación cuando Web3Forms responde con `success: true`; si la respuesta indica error o no se puede leer, conserva los datos del formulario y permite reintentar. La solicitud desde el navegador depende de que el hosting y Web3Forms permitan la conexión entre dominios (CORS).
+El formulario llama a la Edge Function `submit-lead`, que valida los datos y envía un POST multipart a Web3Forms desde el servidor. La clave se lee de `Deno.env.get('WEB3FORMS_ACCESS_KEY')`; no está en el código del cliente. La miniapp solo confirma cuando Web3Forms responde `success: true`.
 
-El asunto configurado es `Nuevo lead y resultado del Test - Primero Tú`. La clave de acceso de Web3Forms está en `/src/lib/leads.ts` y se envía desde el cliente. Esta integración reemplaza el envío activo a Google Apps Script.
+La función requiere el secreto `WEB3FORMS_ACCESS_KEY` configurado en Supabase Edge Function Secrets y debe desplegarse mediante un plan aprobado. El cliente llama a la función con las credenciales públicas que Cosmos inyecta para el proyecto seleccionado. La migración `001_lead_submission_limits.sql` crea el registro privado de límite de envíos; no almacena datos personales del lead. La integración anterior de Google Apps Script ya no participa en el envío actual.
 
 ## Configuración Hotmart
 
 El enlace de compra vive en la constante `ENLACE_HOTMART` de `/src/components/ResultScreen.tsx` y apunta al checkout real del producto: `https://pay.hotmart.com/F108620230F`. Para cambiarlo, usa la URL que da Hotmart (Hotmart → Producto → Enlaces de venta); no construyas la URL a mano.
 
-## Variables de entorno
+## Configuración del envío
 
-Ninguna. La app no lee credenciales ni secretos: no hay archivo `.env` ni hace falta configurar nada para publicarla.
+La miniapp no requiere claves privadas en el cliente. La función de servidor necesita el secreto `WEB3FORMS_ACCESS_KEY` en Supabase Edge Function Secrets. Las credenciales públicas de Supabase las inyecta Cosmos al elegir el proyecto de esta app en Conectores. Si el archivo de migración no se ha aplicado, usa «Crear tablas en Supabase». Para la función, activa «Plan» y aprueba su despliegue.
 
 ## Instalación (solo si exportas el repositorio)
 
@@ -60,7 +60,7 @@ npm run build  # build de producción → dist/
 
 1. Importa el repositorio en [vercel.com](https://vercel.com) (framework: Vite).
 2. Build command `npm run build`, output `dist/`.
-3. No hay variables de entorno que cargar.
+3. Configura el secreto `WEB3FORMS_ACCESS_KEY` en el entorno de Edge Functions de Supabase y despliega la función; para la publicación en Cosmos, sigue el flujo de Conectores.
 
 ## Navegación
 

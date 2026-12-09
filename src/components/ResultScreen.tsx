@@ -261,6 +261,7 @@ export default function ResultScreen() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [trampa, setTrampa] = useState('');
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -412,7 +413,7 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Web3Forms confirmó el envío de tus datos y el resultado de tu estación: {estacion.titulo}. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
+              Confirmamos el envío de tus datos y el resultado de tu estación: {estacion.titulo}. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
             </p>
             {estacion.imagen ? (
               <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
@@ -432,10 +433,19 @@ export default function ResultScreen() {
             ) : null}
           </div>
         ) : (
-          <form
-            onSubmit={enviar}
-            noValidate
-          >
+          <form onSubmit={enviar} noValidate>
+            <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+              <label htmlFor="lead-website">Deja este campo vacío</label>
+              <input
+                id="lead-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={trampa}
+                onChange={(evento) => setTrampa(evento.target.value)}
+              />
+            </div>
             <h2 className="font-serif text-xl font-bold leading-snug">
               Recibe tu resultado y el audio de tu estación
             </h2>
