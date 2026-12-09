@@ -21,33 +21,9 @@ export interface LeadInput {
   whatsapp?: string;
 }
 
-/** Envía el lead mediante un formulario HTML a un iframe oculto, sin leer respuesta CORS. */
+/** Envía el lead con sendBeacon y usa fetch opaco como respaldo si no puede encolarlo. */
 function sendToAppsScript(input: LeadInput): void {
-  const iframeName = 'hidden_iframe';
-  let iframe = document.querySelector<HTMLIFrameElement>(`iframe[name="${iframeName}"]`);
-
-  if (!iframe) {
-    iframe = document.createElement('iframe');
-    iframe.name = iframeName;
-    iframe.title = 'Envío de formulario';
-    iframe.setAttribute('aria-hidden', 'true');
-    iframe.tabIndex = -1;
-    iframe.style.position = 'absolute';
-    iframe.style.width = '1px';
-    iframe.style.height = '1px';
-    iframe.style.border = '0';
-    iframe.style.left = '-9999px';
-    document.body.appendChild(iframe);
-  }
-
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = APPS_SCRIPT_ENDPOINT;
-  form.target = iframeName;
-  form.acceptCharset = 'UTF-8';
-  form.style.display = 'none';
-
-  const fields: Record<string, string> = {
+  const payload = {
     nombre: input.name,
     correo: input.email,
     estacion: input.stationName ?? input.station,
@@ -55,18 +31,25 @@ function sendToAppsScript(input: LeadInput): void {
     reto: input.reto ?? '',
     whatsapp: input.whatsapp ?? '',
   };
+  const body = new URLSearchParams(payload);
 
-  for (const [name, value] of Object.entries(fields)) {
-    const field = document.createElement('input');
-    field.type = 'hidden';
-    field.name = name;
-    field.value = value;
-    form.appendChild(field);
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const queued = navigator.sendBeacon(APPS_SCRIPT_ENDPOINT, body);
+      if (queued) return;
+    }
+  } catch {
+    // Si el navegador no permite encolar el beacon, se intenta el envío alternativo.
   }
 
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+  void fetch(APPS_SCRIPT_ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    body,
+    keepalive: true,
+  }).catch(() => {
+    // La app no puede leer la respuesta opaca; el formulario no se bloquea por ello.
+  });
 }
 
 /** Dispara el envío en segundo plano; no confirma el guardado ni la entrega del correo. */
