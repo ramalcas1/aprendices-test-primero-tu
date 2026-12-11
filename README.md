@@ -12,6 +12,8 @@ El formulario volvió temporalmente al envío anterior con Google Apps Script. L
 
 ## Rutas y acceso
 
+El recorrido público del test no requiere inicio de sesión: `/`, `/quiz`, `/resultado/:perfil`, `/ventas` y `/privacidad` son rutas públicas por diseño. La única pantalla privada es `/admin` y sus subrutas; exige sesión válida y autorización de administrador. `/iniciar-sesion` es pública y permite acceder al panel. El chequeo automático puede alertar que `/` y `/quiz` eran privadas en el plan; no deben protegerse por ese aviso, pues su acceso público es intencional.
+
 | Ruta | Acceso | Pantalla |
 | --- | --- | --- |
 | `/` | Pública | Bienvenida e inicio del test |

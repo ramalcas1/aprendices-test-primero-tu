@@ -1,4 +1,4 @@
-// Rutas de la app, generadas por Cosmos a partir del plan. Cada pantalla vive en su propio archivo.
+// Rutas públicas del test y acceso restringido al panel de administración.
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import WelcomeScreen from './components/WelcomeScreen';

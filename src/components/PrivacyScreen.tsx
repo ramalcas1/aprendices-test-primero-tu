@@ -36,46 +36,46 @@ export default function PrivacyScreen() {
           </p>
 
           <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-          <section className="space-y-8">
-          <section>
-          <h2 className="font-serif text-xl leading-snug font-bold">Qué datos recogemos</h2>
+            <section className="space-y-4">
+              <section className="rounded-2xl bg-[#FAF3E6] p-5 dark:bg-[#241E17]">
+                <h2 className="font-serif text-xl leading-snug font-bold">Qué datos recogemos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
             Solo los que tú escribes en el formulario del test: tu nombre, tu correo electrónico y, si decides
             dejarlo, tu número de WhatsApp, junto con la estación que te correspondió en el test.
           </p>
 
-          </section>
-          <section>
-          <h2 className="font-serif text-xl leading-snug font-bold">Para qué los usamos</h2>
+              </section>
+              <section className="rounded-2xl bg-[#FAF3E6] p-5 dark:bg-[#241E17]">
+                <h2 className="font-serif text-xl leading-snug font-bold">Para qué los usamos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
             Para enviarte tu resultado, el audio de tu estación y contenido de Primero Tú. Si diste tu
             consentimiento, también para enviarte correos promocionales.
           </p>
 
-          </section>
-          <section>
-          <h2 className="font-serif text-xl leading-snug font-bold">Con quién los compartimos</h2>
+              </section>
+              <section className="rounded-2xl bg-[#FAF3E6] p-5 dark:bg-[#241E17]">
+                <h2 className="font-serif text-xl leading-snug font-bold">Con quién los compartimos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
             Con nadie. No vendemos ni cedemos tus datos a terceros.
           </p>
 
-          </section>
-          <section>
-          <h2 className="font-serif text-xl leading-snug font-bold">Tus derechos</h2>
+              </section>
+              <section className="rounded-2xl bg-[#FAF3E6] p-5 dark:bg-[#241E17]">
+                <h2 className="font-serif text-xl leading-snug font-bold">Tus derechos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
             Puedes darte de baja de nuestros correos cuando quieras escribiendo «BAJA» a tuobog@gmail.com. A esa
             misma dirección puedes escribir para acceder, corregir o eliminar tus datos.
           </p>
-          </section>
-          </section>
-          <section className="space-y-8">
-          <section>
-          <h2 className="font-serif text-xl leading-snug font-bold">Cómo protegemos la información</h2>
+              </section>
+            </section>
+            <section className="space-y-4">
+              <section className="rounded-2xl bg-[#FAF3E6] p-5 dark:bg-[#241E17]">
+                <h2 className="font-serif text-xl leading-snug font-bold">Cómo protegemos la información</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
             Usamos los datos únicamente para gestionar tu resultado, enviarte el audio y atender tus solicitudes. Puedes pedir su consulta, corrección o eliminación escribiendo a tuobog@gmail.com.
           </p>
-          </section>
-          </section>
+              </section>
+            </section>
           </div>
 
           <div className="mt-10 border-t border-[#E4D8C2] pt-5 text-sm leading-relaxed dark:border-[#3D3428]">

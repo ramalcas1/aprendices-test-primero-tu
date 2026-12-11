@@ -208,11 +208,15 @@ function StationIllustration({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <div
-        role="img"
-        aria-label={alt}
-        className="mb-5 aspect-[4/5] w-full rounded-[20px] bg-[radial-gradient(ellipse_at_35%_30%,rgba(199,154,59,.45),transparent_55%),radial-gradient(ellipse_at_70%_70%,rgba(178,87,43,.35),transparent_60%),linear-gradient(145deg,#F4F0E5,#E7D9C0)] lg:min-h-[360px]"
-      />
+      <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] lg:min-h-[360px]">
+        <img
+          src="https://placehold.co/600x400"
+          alt={alt}
+          width="600"
+          height="400"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
     );
   }
   return (
@@ -225,7 +229,7 @@ function StationIllustration({ src, alt }: { src: string; alt: string }) {
         loading="eager"
         decoding="async"
         onError={() => setFailed(true)}
-        className="absolute inset-0 h-full w-full object-contain"
+        className="absolute inset-0 h-full w-full object-cover"
       />
     </div>
   );
@@ -407,7 +411,7 @@ export default function ResultScreen() {
                 loading="eager"
                 decoding="async"
                 onError={(event) => event.currentTarget.closest('figure')?.remove()}
-                className="block max-h-[320px] w-full object-contain object-center"
+                className="block max-h-[320px] w-full object-cover object-center"
               />
               <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
                 Ilustración de {estacion.titulo}
@@ -439,7 +443,7 @@ export default function ResultScreen() {
       </section>
 
       <section className={`${CARD} mt-6 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:p-10`}>
-        {enviado ? (
+          {enviado ? (
           <div role="status" aria-live="polite">
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
@@ -458,7 +462,7 @@ export default function ResultScreen() {
                   onError={(event) => {
                     event.currentTarget.closest('figure')?.remove();
                   }}
-                  className="block max-h-[320px] w-full object-contain object-center"
+                  className="block max-h-[320px] w-full object-cover object-center"
                 />
                 <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
                   Ilustración de tu reto: {estacion.titulo}

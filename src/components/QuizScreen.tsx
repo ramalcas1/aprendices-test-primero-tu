@@ -366,7 +366,7 @@ function Watercolor({ variant }: { variant: Variant }) {
         </svg>
 
         {showPhoto ? (
-          <img
+            <img
             key={sources[sourceIndex]}
             src={sources[sourceIndex]}
             alt={imageAlt}
@@ -375,7 +375,7 @@ function Watercolor({ variant }: { variant: Variant }) {
             loading="lazy"
             decoding="async"
             onError={() => setSourceIndex((index) => index + 1)}
-            className="absolute inset-0 h-full w-full object-contain"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         ) : null}
       </div>
