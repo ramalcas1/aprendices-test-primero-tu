@@ -7,10 +7,7 @@ const schema = z.object({
   station: z.string().min(1).max(60),
   stationName: z.string().trim().min(1).max(160).optional(),
   diagnosis: z.string().max(5000).optional(),
-  reto: z.string().max(5000).optional(),
   whatsapp: z.string().max(40).optional(),
-  imageUrl: z.string().url().max(2048).optional(),
-  imageAlt: z.string().max(300).optional(),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
 });
@@ -79,20 +76,9 @@ Deno.serve(async (request) => {
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const webhookUrl = Deno.env.get('APPS_SCRIPT_WEBHOOK_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !webhookUrl || !serviceRoleKey) {
+  if (!supabaseUrl || !serviceRoleKey) {
     return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
-  }
-
-  let webhook: URL;
-  try {
-    webhook = new URL(webhookUrl);
-  } catch {
-    return json(503, { success: false, message: 'El servicio de envío no está disponible todavía.' }, origin);
-  }
-  if (webhook.protocol !== 'https:' || webhook.hostname !== 'script.google.com' || !webhook.pathname.endsWith('/exec')) {
-    return json(503, { success: false, message: 'La configuración del servicio de envío no es válida.' }, origin);
   }
 
   const client = createClient(supabaseUrl, serviceRoleKey);
@@ -127,51 +113,17 @@ Deno.serve(async (request) => {
   const input = parsed.data;
   const estacion = input.stationName || input.station;
   const testResult = input.diagnosis || '';
-  const payload = {
+  const { error: leadError } = await client.from('leads').insert({
     name: input.name,
     email: input.email,
     whatsapp: input.whatsapp || '',
     estacion,
     test_result: testResult,
-  };
-  // `reto` solo viaja al webhook (para el correo); no se guarda en la tabla leads.
-  const webhookPayload = { ...payload, reto: input.reto || '' };
-
-  const { error: leadError } = await client.from('leads').insert({
-    ...payload,
     consent: input.consent,
   });
   if (leadError) {
     return json(503, { success: false, message: 'No se pudo guardar el registro. Inténtalo de nuevo más tarde.' }, origin);
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  try {
-    const upstream = await fetch(webhook.toString(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(webhookPayload),
-      signal: controller.signal,
-    });
-    if (!upstream.ok) {
-      return json(502, { success: false, message: 'No se pudo completar el envío del correo. Inténtalo de nuevo.' }, origin);
-    }
-
-    let webhookResult: { ok?: boolean } | null = null;
-    try {
-      webhookResult = await upstream.json();
-    } catch {
-      // El servicio externo puede redirigir a una respuesta sin JSON.
-    }
-    if (webhookResult?.ok === false) {
-      return json(502, { success: false, message: 'El servicio externo no confirmó el registro. Inténtalo de nuevo.' }, origin);
-    }
-
-    return json(200, { success: true }, origin);
-  } catch {
-    return json(502, { success: false, message: 'No se pudo completar el envío del correo. Inténtalo de nuevo.' }, origin);
-  } finally {
-    clearTimeout(timeout);
-  }
+  return json(200, { success: true }, origin);
 });

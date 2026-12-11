@@ -333,7 +333,7 @@ export default function ResultScreen() {
         setEnviado(true);
         setEnviando(false);
         setErrorEnvio(null);
-        toast.success('Tu solicitud se inició; la recepción no se puede confirmar desde el navegador.');
+        toast.success('Tu registro quedó guardado.');
       })
       .catch((error: unknown) => {
         console.error('Error real al enviar el formulario:', error);
@@ -448,7 +448,7 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Iniciamos el envío de tus datos y del resultado de {estacion.titulo}. La solicitud se envió a través del formulario de la app. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
+              Tu registro y el resultado de {estacion.titulo} quedaron guardados. El envío de audios está pausado por ahora. Tu oferta está justo aquí abajo.
             </p>
             {estacion.imagen ? (
               <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
@@ -485,9 +485,9 @@ export default function ResultScreen() {
               />
             </div>
             <h2 className="font-serif text-xl font-bold leading-snug">
-              Recibe tu resultado y el audio de tu estación
+              Registra tu resultado del test
             </h2>
-            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Te lo enviamos por correo, gratis.</p>
+            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Guardaremos tu resultado de forma segura. El envío de audios está pausado por ahora.</p>
             <label htmlFor="form-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
             </label>
@@ -569,8 +569,7 @@ export default function ResultScreen() {
                 >
                   Política de Privacidad
                 </Link>{' '}
-                y doy mi consentimiento para recibir correos promocionales (puedes darte de baja en cualquier
-                momento).
+                y acepto que guardemos mi registro del test para conocer el resultado de mi estación.
               </label>
             </div>
             {errores.acepto ? (
@@ -581,7 +580,7 @@ export default function ResultScreen() {
 
             {errorEnvio ? (
               <div role="alert" className="mt-5 rounded-xl border border-[#D98A5F] bg-[#F8E8E3] p-3 text-sm leading-relaxed text-[#7D3025]">
-                <p>No se pudo confirmar el envío. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
+                <p>No se pudo guardar el registro. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
                 <p className="mt-2">Detalle: {errorEnvio}</p>
               </div>
             ) : null}
@@ -590,7 +589,7 @@ export default function ResultScreen() {
               disabled={enviando}
               className={`${BUTTON} ${FOCUS} mt-6 bg-[#3A4230] text-[#FAF3E6] hover:bg-[#2F3627] disabled:cursor-not-allowed disabled:opacity-60`}
             >
-              {enviando ? 'Enviando…' : 'Enviarme mi resultado y mi audio'}
+              {enviando ? 'Guardando…' : 'Guardar mi resultado'}
             </button>
           </form>
         )}
@@ -603,7 +602,7 @@ export default function ResultScreen() {
       </section>
 
       <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)] lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-8 lg:p-10">
-        <p className="font-serif text-lg font-bold leading-snug">
+          <p className="font-serif text-lg font-bold leading-snug">
           Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos y audios
           cortos para llevar en el bolsillo.
         </p>

@@ -8,7 +8,7 @@ Mini app web de la marca «Aprendices · Primero Tú» para padres jóvenes, bas
 
 React 19 · TypeScript · Vite · Tailwind CSS · React Router · Framer Motion · PWA
 
-El formulario volvió temporalmente al envío anterior con Google Apps Script. La integración de servidor queda en pausa mientras se investiga el problema.
+El formulario registra los datos del visitante y su resultado en Supabase. El envío de audios por correo está pausado para mantener estable la mini app.
 
 ## Rutas y acceso
 
@@ -26,7 +26,7 @@ El recorrido público del test no requiere inicio de sesión: `/`, `/quiz`, `/re
 
 ## Envío del formulario
 
-El frontend envía los campos del lead, incluido el enlace a la ilustración de su estación, a la URL `/exec` de Google Apps Script mediante un formulario HTML nativo dirigido a un iframe oculto. La interfaz confirma que la solicitud se inició; como el navegador no puede leer la respuesta de otro origen, esto no garantiza que Google Apps Script haya guardado la fila o enviado el correo/audio. Este es un retorno temporal a la modalidad anterior mientras se investiga la integración de servidor.
+El formulario envía el nombre, correo, WhatsApp, estación, diagnóstico y consentimiento a la función `submit-lead`. La función guarda el registro en `public.leads` y confirma el éxito solo después de que Supabase responde correctamente. El envío de audios por correo está pausado y no forma parte de este flujo.
 
 ## Seguridad
 

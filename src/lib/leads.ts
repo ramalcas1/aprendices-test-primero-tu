@@ -1,4 +1,4 @@
-// Envío de leads mediante Google Apps Script, versión previa al flujo de Supabase.
+// Registro de leads en Supabase; el envío de audios está pausado.
 export interface LeadInput {
   name: string;
   email: string;
@@ -20,51 +20,40 @@ export interface LeadInput {
 export async function sendLead(
   input: LeadInput,
 ): Promise<{ success: boolean; message: string }> {
-  const endpoint = 'https://script.google.com/macros/s/AKfycbwtXXoj9qLkPJWIL9pLTGcSUkeZhgg8Jnq3iiivOAqzxFMAyi3XayEPWPa4IuMz645H/exec';
-  const payload = new URLSearchParams({
-    nombre: input.name,
-    correo: input.email,
-    whatsapp: input.whatsapp ?? '',
-    estacion: input.stationName || input.station,
-    test: input.diagnosis ?? '',
-    reto: input.reto ?? '',
-    imagen: input.imageUrl ?? '',
-    imagen_alt: input.imageAlt ?? '',
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return { success: false, message: 'El registro todavía no está disponible. Inténtalo más tarde.' };
+  }
+
+  const response = await fetch(`${supabaseUrl}/functions/v1/submit-lead`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${supabaseAnonKey}`,
+      apikey: supabaseAnonKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: input.name,
+      email: input.email,
+      station: input.station,
+      stationName: input.stationName,
+      diagnosis: input.diagnosis,
+      whatsapp: input.whatsapp ?? '',
+      consent: input.consent,
+      website: '',
+    }),
   });
 
-  if (typeof document === 'undefined') {
-    throw new Error('El formulario solo se puede enviar desde la aplicación.');
+  let result: { success?: boolean; message?: string };
+  try {
+    result = await response.json();
+  } catch {
+    return { success: false, message: 'El servicio no devolvió una respuesta válida. Inténtalo más tarde.' };
   }
 
-  const iframeName = `lead-submit-${Math.random().toString(36).slice(2)}`;
-  const iframe = document.createElement('iframe');
-  iframe.name = iframeName;
-  iframe.title = 'Envío del formulario';
-  iframe.tabIndex = -1;
-  iframe.setAttribute('aria-hidden', 'true');
-  iframe.style.display = 'none';
-
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = endpoint;
-  form.target = iframeName;
-  form.style.display = 'none';
-
-  for (const [name, value] of payload.entries()) {
-    const field = document.createElement('input');
-    field.type = 'hidden';
-    field.name = name;
-    field.value = value;
-    form.appendChild(field);
+  if (!response.ok || result.success !== true) {
+    return { success: false, message: result.message || 'No se pudo guardar tu registro. Inténtalo más tarde.' };
   }
-
-  document.body.append(iframe, form);
-  form.submit();
-  window.setTimeout(() => {
-    form.remove();
-    iframe.remove();
-  }, 15000);
-
-  // El navegador no permite leer la respuesta de Google Apps Script en otro origen.
-  return { success: true, message: 'Solicitud iniciada; la recepción no se puede confirmar desde el navegador.' };
+  return { success: true, message: 'Tu registro se guardó correctamente.' };
 }
