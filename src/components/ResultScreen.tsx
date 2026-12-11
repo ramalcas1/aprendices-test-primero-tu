@@ -261,7 +261,6 @@ export default function ResultScreen() {
   const [errores, setErrores] = useState<{ nombre?: string; correo?: string; acepto?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
-  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -275,7 +274,6 @@ export default function ResultScreen() {
   /** Envía el registro del lead a Google Sheets, sin envío de audios. */
   async function enviarDatos(nombreLimpio: string, correoLimpio: string) {
     if (yaEnviado.current) return;
-    yaEnviado.current = true;
     await submitLead({
       name: nombreLimpio,
       email: correoLimpio,
@@ -309,16 +307,12 @@ export default function ResultScreen() {
     setEnviando(true);
     try {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
-      setEnviado(true);
-      setErrorEnvio(null);
-              toast.success('Solicitud de registro enviada. No se puede confirmar la respuesta de Google desde aquí.');
-    } catch (error) {
-      console.error('Error al preparar el registro de resultados:', error);
-      yaEnviado.current = false;
-      const detalle = error instanceof Error ? error.message : String(error);
-      setErrorEnvio(detalle.slice(0, 180));
-      toast.error(`No pudimos preparar el registro: ${detalle.slice(0, 120)}`);
+    } catch {
+      // La solicitud es de mejor esfuerzo: nunca bloqueamos el resultado ni mostramos un error rojo.
     } finally {
+      yaEnviado.current = true;
+      setEnviado(true);
+      toast.success('Solicitud de registro iniciada. No se puede confirmar la respuesta de Google desde aquí.');
       setEnviando(false);
     }
   }
@@ -504,12 +498,6 @@ export default function ResultScreen() {
                 {errores.acepto}
               </p>
             ) : null}
-            {errorEnvio ? (
-              <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
-                No se pudo completar el registro. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario. Detalle: {errorEnvio}
-              </p>
-            ) : null}
-
             <button
               type="submit"
               disabled={enviando}
