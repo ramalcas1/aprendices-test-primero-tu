@@ -43,7 +43,7 @@ export default function PrivacyScreen() {
 
           <h2 className="mt-6 font-serif text-xl leading-snug font-bold">Para qué los usamos</h2>
           <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-            Para enviarte tu resultado, el audio de tu estación y contenido de Primero Tú. Si diste tu
+            Para registrar tu resultado y compartir contigo contenido de Primero Tú. Si diste tu
             consentimiento, también para enviarte correos promocionales.
           </p>
 
