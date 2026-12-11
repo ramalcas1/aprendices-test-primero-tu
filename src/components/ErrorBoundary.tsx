@@ -15,12 +15,11 @@ interface State {
  * mostramos un mensaje claro y un botón para reintentar, sin pantalla en blanco.
  */
 export default class ErrorBoundary extends React.Component<Props, State> {
-  declare readonly props: Readonly<Props>;
-  declare state: State;
+  props!: Readonly<Props>;
   state: State = { hasError: false };
 
-  private setState(next: State): void {
-    this.state = next;
+  setState(state: State): void {
+    this.state = state;
   }
 
   static getDerivedStateFromError(): State {
