@@ -28,6 +28,7 @@ export async function submitLead(input: LeadInput): Promise<void> {
     test: 'Primero Tú',
     estacion: String(input.station),
     estacionNombre: input.stationName ?? input.station,
+    reto: input.reto ?? '',
   });
 
   // En no-cors la respuesta es opaca; esperamos a que termine la solicitud del navegador.

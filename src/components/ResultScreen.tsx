@@ -281,6 +281,7 @@ export default function ResultScreen() {
       stationName: estacionNombre,
       test: 'Primero Tú',
       whatsapp: whatsapp.trim(),
+      reto,
     });
   }
 
@@ -402,7 +403,7 @@ export default function ResultScreen() {
               Registra tu resultado
             </h2>
             <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>
-              Registraremos tu nombre, correo y estación en Google Sheets. WhatsApp es opcional.
+              Registraremos tu nombre, correo, WhatsApp si lo compartes, el nombre y número de tu estación, y el reto que le corresponde en Google Sheets.
             </p>
             <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
