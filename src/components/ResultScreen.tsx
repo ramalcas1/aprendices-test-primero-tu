@@ -411,7 +411,9 @@ export default function ResultScreen() {
             <h2 className="font-serif text-xl font-bold leading-snug">
               Registra tu resultado
             </h2>
-            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Guardaremos tu registro para dar seguimiento a tu estación.</p>
+            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>
+              Guardaremos en Google Sheets tu nombre, correo y el resultado de tu estación. El WhatsApp es opcional; no enviaremos audios.
+            </p>
             <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
             </label>
@@ -526,8 +528,7 @@ export default function ResultScreen() {
 
       <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">
         <p className="font-serif text-lg font-bold leading-snug">
-          Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos y audios
-          cortos para llevar en el bolsillo.
+          Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos para llevar en el bolsillo.
         </p>
         <a
           href={ENLACE_HOTMART}
