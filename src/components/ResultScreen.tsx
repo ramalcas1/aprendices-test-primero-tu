@@ -206,19 +206,26 @@ function Shell({ children }: { children: ReactNode }) {
  */
 function StationIllustration({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return null;
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className="mb-5 aspect-[4/5] w-full rounded-[20px] bg-[radial-gradient(ellipse_at_35%_30%,rgba(199,154,59,.45),transparent_55%),radial-gradient(ellipse_at_70%_70%,rgba(178,87,43,.35),transparent_60%),linear-gradient(145deg,#F4F0E5,#E7D9C0)] lg:min-h-[360px]"
+      />
+    );
+  }
   return (
-    <div className="relative mb-5 w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] min-h-[220px] lg:min-h-[360px]">
+    <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] lg:min-h-[360px]">
       <img
         src={src}
         alt={alt}
         width="928"
         height="1160"
-        loading="lazy"
+        loading="eager"
         decoding="async"
         onError={() => setFailed(true)}
-        className="block h-auto min-h-[220px] w-full object-contain lg:min-h-[360px]"
-        style={{ aspectRatio: '4 / 5', minHeight: '220px' }}
+        className="absolute inset-0 h-full w-full object-contain"
       />
     </div>
   );
@@ -374,21 +381,40 @@ export default function ResultScreen() {
       </p>
 
       <section className={`${CARD} mt-3 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:p-10`}>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C79A3B]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
-        />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C79A3B]/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
+            />
         {estacion.imagen ? (
           <div className="relative lg:row-span-2">
             <StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} />
           </div>
         ) : <div className="hidden lg:block" aria-hidden="true" />}
-        <h1 className="relative font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
-        <p className={`relative mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
+        <div className="relative min-w-0">
+          <h1 className="font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
+          <p className={`mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
+          {estacion.imagen ? (
+            <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
+              <img
+                src={estacion.imagen.src}
+                alt={estacion.imagen.alt}
+                width="928"
+                height="1160"
+                loading="eager"
+                decoding="async"
+                onError={(event) => event.currentTarget.closest('figure')?.remove()}
+                className="block max-h-[320px] w-full object-contain object-center"
+              />
+              <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
+                Ilustración de {estacion.titulo}
+              </figcaption>
+            </figure>
+          ) : null}
+        </div>
       </section>
 
       <p className={`mt-3 px-1 text-sm leading-relaxed ${MUTED}`}>
@@ -427,9 +453,12 @@ export default function ResultScreen() {
                   alt={estacion.imagen.alt}
                   width="928"
                   height="1160"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
-                  className="block max-h-[320px] w-full object-cover object-center"
+                  onError={(event) => {
+                    event.currentTarget.closest('figure')?.remove();
+                  }}
+                  className="block max-h-[320px] w-full object-contain object-center"
                 />
                 <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
                   Ilustración de tu reto: {estacion.titulo}

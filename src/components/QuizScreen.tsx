@@ -375,7 +375,7 @@ function Watercolor({ variant }: { variant: Variant }) {
             loading="lazy"
             decoding="async"
             onError={() => setSourceIndex((index) => index + 1)}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
           />
         ) : null}
       </div>
