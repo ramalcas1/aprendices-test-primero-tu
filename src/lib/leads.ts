@@ -31,10 +31,16 @@ export async function submitLead(input: LeadInput): Promise<void> {
     audioUrl: '',
   };
 
-  await fetch(APPS_SCRIPT_ENDPOINT, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload),
-  });
+  // En no-cors la respuesta es opaca; no se puede verificar si Apps Script guardó la fila.
+  // La confirmación de la interfaz indica que el navegador inició el intento de envío.
+  try {
+    void fetch(APPS_SCRIPT_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    }).catch(() => undefined);
+  } catch {
+    // Algunos navegadores pueden lanzar sincrónicamente: no mostrar como error CORS.
+  }
 }

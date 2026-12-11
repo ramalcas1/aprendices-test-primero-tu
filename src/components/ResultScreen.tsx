@@ -311,13 +311,13 @@ export default function ResultScreen() {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
       setEnviado(true);
       setErrorEnvio(null);
-      toast.success('Tu registro se envió correctamente.');
+              toast.success('Solicitud de registro enviada. No se puede confirmar la respuesta de Google desde aquí.');
     } catch (error) {
-      console.error('Error al enviar el formulario de resultados:', error);
+      console.error('Error al preparar el registro de resultados:', error);
       yaEnviado.current = false;
       const detalle = error instanceof Error ? error.message : String(error);
       setErrorEnvio(detalle.slice(0, 180));
-      toast.error(`No pudimos completar el envío: ${detalle.slice(0, 120)}`);
+      toast.error(`No pudimos preparar el registro: ${detalle.slice(0, 120)}`);
     } finally {
       setEnviando(false);
     }
@@ -401,9 +401,9 @@ export default function ResultScreen() {
         {enviado ? (
           <div role="status" aria-live="polite">
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
-            <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
+            <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Se inició tu solicitud de registro.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Tu registro se envió correctamente con el resultado de tu estación: {estacion.titulo}. Tu oferta está justo aquí abajo.
+              El registro enviado incluye el resultado de tu estación: {estacion.titulo}. Por el modo de envío, no podemos confirmar desde esta página si Google guardó la fila. Tu oferta está justo aquí abajo.
             </p>
           </div>
         ) : (
@@ -412,7 +412,7 @@ export default function ResultScreen() {
               Registra tu resultado
             </h2>
             <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>
-              Guardaremos en Google Sheets tu nombre, correo y el resultado de tu estación. El WhatsApp es opcional; no enviaremos audios.
+              Guardaremos en Google Sheets tu nombre, correo y estación; WhatsApp es opcional. No enviaremos audios.
             </p>
             <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
