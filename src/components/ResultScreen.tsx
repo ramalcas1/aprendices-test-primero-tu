@@ -277,10 +277,9 @@ export default function ResultScreen() {
     await submitLead({
       name: nombreLimpio,
       email: correoLimpio,
-      station: estacionId,
+      station: String(numeroEstacion),
       stationName: estacionNombre,
       test: 'Primero Tú',
-      reto,
       whatsapp: whatsapp.trim(),
     });
   }

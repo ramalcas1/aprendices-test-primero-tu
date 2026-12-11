@@ -25,7 +25,7 @@ export async function submitLead(input: LeadInput): Promise<void> {
     nombre: input.name,
     email: input.email,
     whatsapp: input.whatsapp ?? '',
-    test: input.test ?? 'Primero Tú',
+    test: 'Primero Tú',
     estacion: String(input.station),
     estacionNombre: input.stationName ?? input.station,
   });
