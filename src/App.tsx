@@ -1,12 +1,10 @@
-// Rutas públicas del test y acceso restringido al panel de administración.
+// Rutas de la app, generadas por Cosmos a partir del plan. Cada pantalla vive en su propio archivo.
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import WelcomeScreen from './components/WelcomeScreen';
 import QuizScreen from './components/QuizScreen';
 import ResultScreen from './components/ResultScreen';
 import PrivacyScreen from './components/PrivacyScreen';
-import AdminScreen from './components/AdminScreen';
-import ProtectedAdmin from './components/ProtectedAdmin';
 
 /** Pantalla para direcciones que no existen: nunca una pantalla en blanco. */
 function NotFound() {
@@ -32,7 +30,11 @@ function NotFound() {
   );
 }
 
-/** Recorrido público; el área de registros exige una sesión autorizada. */
+/**
+ * Recorrido público del lead magnet: bienvenida → 5 preguntas → resultado.
+ * No hay inicio de sesión: cualquier padre o madre puede hacer el test.
+ * Todo el contenido va dentro de una barrera de error.
+ */
 export default function App() {
   return (
     <BrowserRouter>
@@ -43,9 +45,6 @@ export default function App() {
           <Route path="/resultado/:perfil" element={<ResultScreen />} />
           <Route path="/ventas" element={<ResultScreen />} />
           <Route path="/privacidad" element={<PrivacyScreen />} />
-          <Route path="/iniciar-sesion" element={<AdminScreen />} />
-          <Route path="/admin" element={<ProtectedAdmin />} />
-          <Route path="/admin/*" element={<ProtectedAdmin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>

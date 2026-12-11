@@ -366,7 +366,7 @@ function Watercolor({ variant }: { variant: Variant }) {
         </svg>
 
         {showPhoto ? (
-            <img
+          <img
             key={sources[sourceIndex]}
             src={sources[sourceIndex]}
             alt={imageAlt}

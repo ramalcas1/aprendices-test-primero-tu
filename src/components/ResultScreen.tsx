@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { sendLead, type LeadInput } from '../lib/leads';
+import { submitLead } from '../lib/leads';
 
 // Cada estación lleva su propia frase ancla cuando corresponde y la ilustración de su capítulo.
 const ESTACIONES: Record<
@@ -190,7 +190,7 @@ const BUTTON =
 function Shell({ children }: { children: ReactNode }) {
   return (
     <main className={SHELL}>
-      <div className="mx-auto w-full max-w-[460px] pb-10 lg:max-w-5xl">
+      <div className="mx-auto w-full max-w-[460px] pb-10">
         <p className="font-serif text-[13px] font-semibold tracking-[0.14em] text-[#6B5D4C] dark:text-[#C9BBA6]">
           APRENDICES · Primero Tú
         </p>
@@ -206,30 +206,19 @@ function Shell({ children }: { children: ReactNode }) {
  */
 function StationIllustration({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] lg:min-h-[360px]">
-        <img
-          src="https://placehold.co/600x400"
-          alt={alt}
-          width="600"
-          height="400"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </div>
-    );
-  }
+  if (failed) return null;
   return (
-    <div className="relative mb-5 aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22] lg:min-h-[360px]">
+    <div className="relative mb-5 w-full overflow-hidden rounded-[20px] bg-[#F4F0E5] dark:bg-[#332C22]">
       <img
         src={src}
         alt={alt}
         width="928"
         height="1160"
-        loading="eager"
+        loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="block h-auto w-full object-contain"
+        style={{ aspectRatio: '4 / 5' }}
       />
     </div>
   );
@@ -250,7 +239,7 @@ export default function ResultScreen() {
     location.pathname === '/ventas' && !ESTACIONES[estacionId] ? 'futuro' : estacionId;
   const estacion = ESTACIONES[estacionIdFinal];
 
-  // Nombre de la estación sin el prefijo ("Estación 1 · ") para el formulario.
+  // Nombre de la estación sin el prefijo ("Estación 1 · ") para el registro del lead.
   const estacionNombre = estacion ? estacion.titulo.split('·').slice(1).join('·').trim() || estacion.titulo : '';
 
   // Número de la estación (1 a 11) y su reto de hoy, tomado del audiolibro oficial.
@@ -262,8 +251,9 @@ export default function ResultScreen() {
     `Hola, hice el test y mi estación es la ${numeroEstacion}`,
   )}`;
 
-  // Evitamos repetir el envío si se pulsa varias veces.
+  // Enviamos el lead una sola vez, aunque se pulse el formulario y luego el botón de la oferta.
   const yaEnviado = useRef(false);
+
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -272,7 +262,6 @@ export default function ResultScreen() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
-  const [trampa, setTrampa] = useState('');
 
   function validarNombre(valor: string) {
     return valor.trim().length < 2 ? 'Escribe tu nombre (al menos 2 letras) para poder saludarte.' : undefined;
@@ -283,8 +272,11 @@ export default function ResultScreen() {
       : 'Revisa tu correo: falta el arroba o el dominio (ejemplo: ana@correo.com).';
   }
 
-  function prepararLead(nombreLimpio: string, correoLimpio: string): LeadInput {
-    return {
+  /** Envía el registro del lead a Google Sheets, sin envío de audios. */
+  async function enviarDatos(nombreLimpio: string, correoLimpio: string) {
+    if (yaEnviado.current) return;
+    yaEnviado.current = true;
+    await submitLead({
       name: nombreLimpio,
       email: correoLimpio,
       station: estacionId,
@@ -292,57 +284,43 @@ export default function ResultScreen() {
       diagnosis: estacion?.texto ?? '',
       reto,
       whatsapp: whatsapp.trim(),
-      consent: true,
-      imageUrl: estacion?.imagen?.src,
-      imageAlt: estacion?.imagen?.alt,
-    };
+    });
   }
 
-  /** El botón de Hotmart no bloquea la navegación ni duplica un envío ya iniciado. */
+  /** Si la persona ya escribió sus datos y pulsa la oferta, intenta registrarlos. */
   function alPulsarHotmart() {
-    if (!yaEnviado.current && !validarNombre(nombre) && !validarCorreo(correo)) {
-    }
+    if (yaEnviado.current) return;
+    if (validarNombre(nombre) || validarCorreo(correo)) return;
+    void enviarDatos(nombre.trim(), correo.trim().toLowerCase());
   }
 
-  function enviar(evento: FormEvent<HTMLFormElement>) {
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const nuevos = {
       nombre: validarNombre(nombre),
       correo: validarCorreo(correo),
-      acepto: acepto ? undefined : 'Necesitamos tu consentimiento para poder enviarte tu resultado y tu audio.',
+      acepto: acepto ? undefined : 'Necesitamos tu consentimiento para registrar tus datos y tu resultado.',
     };
     setErrores(nuevos);
     if (nuevos.nombre || nuevos.correo || nuevos.acepto) {
       toast.error('Revisa los campos marcados e inténtalo otra vez.');
       return;
     }
-    if (yaEnviado.current) return;
-    yaEnviado.current = true;
-    const lead = prepararLead(nombre.trim(), correo.trim().toLowerCase());
     setEnviando(true);
-    setErrorEnvio(null);
-    void sendLead(lead)
-      .then((result) => {
-        if (!result.success) {
-          throw new Error(result.message);
-        }
-        setNombre('');
-        setCorreo('');
-        setWhatsapp('');
-        setAcepto(false);
-        setEnviado(true);
-        setEnviando(false);
-        setErrorEnvio(null);
-        toast.success('Tu registro quedó guardado.');
-      })
-      .catch((error: unknown) => {
-        console.error('Error real al enviar el formulario:', error);
-        const detail = error instanceof Error ? error.message : String(error);
-        setErrorEnvio(detail.slice(0, 180));
-        setEnviando(false);
-        yaEnviado.current = false;
-        toast.error(`No pudimos completar el envío: ${detail.slice(0, 120)}`);
-      });
+    try {
+      await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
+      setEnviado(true);
+      setErrorEnvio(null);
+      toast.success('Tu registro se envió correctamente.');
+    } catch (error) {
+      console.error('Error al enviar el formulario de resultados:', error);
+      yaEnviado.current = false;
+      const detalle = error instanceof Error ? error.message : String(error);
+      setErrorEnvio(detalle.slice(0, 180));
+      toast.error(`No pudimos completar el envío: ${detalle.slice(0, 120)}`);
+    } finally {
+      setEnviando(false);
+    }
   }
 
   function reiniciarTest() {
@@ -384,54 +362,31 @@ export default function ResultScreen() {
         TU RESULTADO
       </p>
 
-      <section className={`${CARD} mt-3 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:p-10`}>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C79A3B]/20 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
-            />
-        {estacion.imagen ? (
-          <div className="relative lg:row-span-2">
-            <StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} />
-          </div>
-        ) : <div className="hidden lg:block" aria-hidden="true" />}
-        <div className="relative min-w-0">
-          <h1 className="font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
-          <p className={`mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
-          {estacion.imagen ? (
-            <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
-              <img
-                src={estacion.imagen.src}
-                alt={estacion.imagen.alt}
-                width="928"
-                height="1160"
-                loading="eager"
-                decoding="async"
-                onError={(event) => event.currentTarget.closest('figure')?.remove()}
-                className="block max-h-[320px] w-full object-cover object-center"
-              />
-              <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
-                Ilustración de {estacion.titulo}
-              </figcaption>
-            </figure>
-          ) : null}
-        </div>
+      <section className={`${CARD} mt-3`}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#C79A3B]/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-[#B2572B]/15 blur-3xl"
+        />
+        {estacion.imagen ? <StationIllustration src={estacion.imagen.src} alt={estacion.imagen.alt} /> : null}
+        <h1 className="relative font-serif text-2xl font-bold leading-snug">{estacion.titulo}</h1>
+        <p className={`relative mt-4 text-base leading-relaxed ${MUTED}`}>{estacion.texto}</p>
       </section>
 
       <p className={`mt-3 px-1 text-sm leading-relaxed ${MUTED}`}>
         Este test es una guía de crecimiento personal y no sustituye la atención de un profesional.
       </p>
 
-      <blockquote className="mt-6 rounded-r-[24px] rounded-l-md border-l-4 border-[#B2572B] bg-[#FFFDF8] py-5 pr-5 pl-5 shadow-[0_10px_26px_-22px_rgba(59,47,35,0.5)] dark:bg-[#2A231A] lg:mx-auto lg:w-full lg:max-w-5xl lg:px-8">
+      <blockquote className="mt-6 rounded-r-[24px] rounded-l-md border-l-4 border-[#B2572B] bg-[#FFFDF8] py-5 pr-5 pl-5 shadow-[0_10px_26px_-22px_rgba(59,47,35,0.5)] dark:bg-[#2A231A]">
         <p className="font-serif text-lg font-bold italic leading-snug text-[#3B2F23] dark:text-[#FAF3E6]">
           «{estacion.frase_ancla ?? FRASE_ANCLA}»
         </p>
       </blockquote>
 
-      <section className={`${CARD} mt-6 lg:mx-auto lg:w-full lg:max-w-5xl lg:p-8`}>
+      <section className={`${CARD} mt-6`}>
         <h2 className="font-serif text-xl font-bold leading-snug">Tu reto de hoy:</h2>
         {reto ? (
           <p className={`relative mt-3 text-base leading-relaxed ${MUTED}`}>{reto}</p>
@@ -442,58 +397,27 @@ export default function ResultScreen() {
         )}
       </section>
 
-      <section className={`${CARD} mt-6 lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:p-10`}>
-          {enviado ? (
+      <section className={`${CARD} mt-6`}>
+        {enviado ? (
           <div role="status" aria-live="polite">
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Tu registro y el resultado de {estacion.titulo} quedaron guardados. El envío de audios está pausado por ahora. Tu oferta está justo aquí abajo.
+              Tu registro se envió correctamente con el resultado de tu estación: {estacion.titulo}. Tu oferta está justo aquí abajo.
             </p>
-            {estacion.imagen ? (
-              <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
-                <img
-                  src={estacion.imagen.src}
-                  alt={estacion.imagen.alt}
-                  width="928"
-                  height="1160"
-                  loading="eager"
-                  decoding="async"
-                  onError={(event) => {
-                    event.currentTarget.closest('figure')?.remove();
-                  }}
-                  className="block max-h-[320px] w-full object-cover object-center"
-                />
-                <figcaption className={`bg-[#FAF3E6] px-4 py-3 text-sm leading-relaxed dark:bg-[#241E17] ${MUTED}`}>
-                  Ilustración de tu reto: {estacion.titulo}
-                </figcaption>
-              </figure>
-            ) : null}
           </div>
         ) : (
           <form onSubmit={enviar} noValidate>
-            <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-              <label htmlFor="form-website">Deja este campo vacío</label>
-              <input
-                id="form-website"
-                name="website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={trampa}
-                onChange={(evento) => setTrampa(evento.target.value)}
-              />
-            </div>
             <h2 className="font-serif text-xl font-bold leading-snug">
-              Registra tu resultado del test
+              Registra tu resultado
             </h2>
-            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Guardaremos tu resultado de forma segura. El envío de audios está pausado por ahora.</p>
-            <label htmlFor="form-nombre" className="mt-5 block text-sm font-semibold">
+            <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>Guardaremos tu registro para dar seguimiento a tu estación.</p>
+            <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre
             </label>
             <input
-              id="form-nombre"
-              name="name"
+              id="lead-nombre"
+              name="nombre"
               type="text"
               autoComplete="name"
               value={nombre}
@@ -511,12 +435,12 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
-            <label htmlFor="form-correo" className="mt-5 block text-sm font-semibold">
+            <label htmlFor="lead-correo" className="mt-5 block text-sm font-semibold">
               Correo
             </label>
             <input
-              id="form-correo"
-              name="email"
+              id="lead-correo"
+              name="correo"
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -535,11 +459,11 @@ export default function ResultScreen() {
               </p>
             ) : null}
 
-            <label htmlFor="form-whatsapp" className="mt-5 block text-sm font-semibold">
+            <label htmlFor="lead-whatsapp" className="mt-5 block text-sm font-semibold">
               WhatsApp <span className="font-normal">(opcional)</span>
             </label>
             <input
-              id="form-whatsapp"
+              id="lead-whatsapp"
               name="whatsapp"
               type="tel"
               inputMode="tel"
@@ -552,7 +476,7 @@ export default function ResultScreen() {
 
             <div className="mt-5 flex items-start gap-3">
               <input
-                id="form-consentimiento"
+                id="lead-acepto"
                 name="acepto"
                 type="checkbox"
                 checked={acepto}
@@ -561,7 +485,7 @@ export default function ResultScreen() {
                 aria-describedby={errores.acepto ? 'error-acepto' : undefined}
                 className="mt-1 h-5 w-5 shrink-0 rounded border border-[#E4D8C2] accent-[#3A4230] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C79A3B] dark:accent-[#C79A3B]"
               />
-              <label htmlFor="form-consentimiento" className="text-sm leading-relaxed">
+              <label htmlFor="lead-acepto" className="text-sm leading-relaxed">
                 Acepto la{' '}
                 <Link
                   to="/privacidad"
@@ -569,7 +493,8 @@ export default function ResultScreen() {
                 >
                   Política de Privacidad
                 </Link>{' '}
-                y acepto que guardemos mi registro del test para conocer el resultado de mi estación.
+                y doy mi consentimiento para recibir correos promocionales (puedes darte de baja en cualquier
+                momento).
               </label>
             </div>
             {errores.acepto ? (
@@ -577,32 +502,30 @@ export default function ResultScreen() {
                 {errores.acepto}
               </p>
             ) : null}
-
             {errorEnvio ? (
-              <div role="alert" className="mt-5 rounded-xl border border-[#D98A5F] bg-[#F8E8E3] p-3 text-sm leading-relaxed text-[#7D3025]">
-                <p>No se pudo guardar el registro. Tus datos siguen en el formulario; inténtalo de nuevo.</p>
-                <p className="mt-2">Detalle: {errorEnvio}</p>
-              </div>
+              <p role="alert" className="mt-4 text-sm font-medium text-[#A94438] dark:text-[#E5887C]">
+                No se pudo completar el registro. Revisa tu conexión e inténtalo de nuevo; tus datos siguen en el formulario. Detalle: {errorEnvio}
+              </p>
             ) : null}
+
             <button
               type="submit"
               disabled={enviando}
               className={`${BUTTON} ${FOCUS} mt-6 bg-[#3A4230] text-[#FAF3E6] hover:bg-[#2F3627] disabled:cursor-not-allowed disabled:opacity-60`}
             >
-              {enviando ? 'Guardando…' : 'Guardar mi resultado'}
+              {enviando ? 'Enviando…' : 'Registrar mi resultado'}
             </button>
           </form>
         )}
 
-
-        <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428] lg:col-span-2">
+        <footer className="mt-6 border-t border-[#E4D8C2] pt-4 text-sm leading-relaxed dark:border-[#3D3428]">
           <p className="font-semibold">tuobog-Aprendices</p>
-          <p className={MUTED}>Contacto: info.tuobog@gmail.com</p>
+          <p className={MUTED}>Contacto: tuobog@gmail.com</p>
         </footer>
       </section>
 
-      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)] lg:mx-auto lg:grid lg:w-full lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-8 lg:p-10">
-          <p className="font-serif text-lg font-bold leading-snug">
+      <section className="mt-6 rounded-[28px] bg-[#3A4230] p-6 text-[#FAF3E6] shadow-[0_16px_34px_-22px_rgba(58,66,48,0.9)]">
+        <p className="font-serif text-lg font-bold leading-snug">
           Esta es una de las 11 estaciones de ¡Primero Tú! Recórrelas todas, con ejercicios prácticos y audios
           cortos para llevar en el bolsillo.
         </p>
@@ -627,7 +550,7 @@ export default function ResultScreen() {
         </a>
       </section>
 
-      <div className="lg:mx-auto lg:w-full lg:max-w-5xl">{reiniciarTest()}</div>
+      {reiniciarTest()}
     </Shell>
   );
 }

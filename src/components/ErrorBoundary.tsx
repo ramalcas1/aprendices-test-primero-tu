@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
@@ -14,7 +14,7 @@ interface State {
  * Barrera de error de la app: si una pantalla falla al renderizar,
  * mostramos un mensaje claro y un botón para reintentar, sin pantalla en blanco.
  */
-export default class ErrorBoundary extends React.Component<Props, State> {
+export default class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
@@ -22,13 +22,11 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   }
 
   private reset = (): void => {
-    this.state = { hasError: false };
-    window.location.reload();
+    this.setState({ hasError: false });
   };
 
   render(): ReactNode {
-    const children = (this as unknown as { props: Props }).props.children;
-    if (!this.state.hasError) return children;
+    if (!this.state.hasError) return this.props.children;
 
     return (
       <main className="min-h-screen bg-[#FAF3E6] px-4 py-10 dark:bg-[#1C1712]">

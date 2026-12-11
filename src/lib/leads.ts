@@ -1,59 +1,40 @@
-// Registro de leads en Supabase; el envío de audios está pausado.
+// Envía el registro del lead a Google Sheets mediante Apps Script.
+const APPS_SCRIPT_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbwtXXoj9qLkPJWIL9pLTGcSUkeZhgg8Jnq3iiivOAqzxFMAyi3XayEPWPa4IuMz645H/exec';
+
 export interface LeadInput {
   name: string;
   email: string;
   station: string;
-  /** Nombre de la estación tal como lo ve la persona, sin el prefijo de estación. */
+  /** Nombre de la estación tal como lo ve la persona. */
   stationName?: string;
-  /** Texto del resultado personalizado que se mostró en pantalla. */
+  /** Texto del resultado mostrado en pantalla. */
   diagnosis?: string;
   /** Reto de hoy de la estación. */
   reto?: string;
-  /** WhatsApp opcional. */
+  /** WhatsApp que dejó la persona, si quiso compartirlo. */
   whatsapp?: string;
-  /** URL pública de la ilustración de la estación. */
+  /** URL pública de la ilustración correspondiente a la estación. */
   imageUrl?: string;
   imageAlt?: string;
-  consent: boolean;
 }
 
-export async function sendLead(
-  input: LeadInput,
-): Promise<{ success: boolean; message: string }> {
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return { success: false, message: 'El registro todavía no está disponible. Inténtalo más tarde.' };
-  }
+/** Envía el lead; no-cors impide leer una respuesta de Apps Script. */
+export async function submitLead(input: LeadInput): Promise<void> {
+  const payload = {
+    nombre: input.name,
+    email: input.email,
+    whatsapp: input.whatsapp ?? '',
+    test: input.diagnosis ?? '',
+    estacion: input.station,
+    estacionNombre: input.stationName ?? input.station,
+    audioUrl: '',
+  };
 
-  const response = await fetch(`${supabaseUrl}/functions/v1/submit-lead`, {
+  await fetch(APPS_SCRIPT_ENDPOINT, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${supabaseAnonKey}`,
-      apikey: supabaseAnonKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      name: input.name,
-      email: input.email,
-      station: input.station,
-      stationName: input.stationName,
-      diagnosis: input.diagnosis,
-      whatsapp: input.whatsapp ?? '',
-      consent: input.consent,
-      website: '',
-    }),
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
   });
-
-  let result: { success?: boolean; message?: string };
-  try {
-    result = await response.json();
-  } catch {
-    return { success: false, message: 'El servicio no devolvió una respuesta válida. Inténtalo más tarde.' };
-  }
-
-  if (!response.ok || result.success !== true) {
-    return { success: false, message: result.message || 'No se pudo guardar tu registro. Inténtalo más tarde.' };
-  }
-  return { success: true, message: 'Tu registro se guardó correctamente.' };
 }
