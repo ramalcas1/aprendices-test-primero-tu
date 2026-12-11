@@ -28,20 +28,43 @@ export async function sendLead(
     estacion: input.stationName || input.station,
     test: input.diagnosis ?? '',
     reto: input.reto ?? '',
+    imagen: input.imageUrl ?? '',
+    imagen_alt: input.imageAlt ?? '',
   });
 
-  try {
-    await fetch(endpoint, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: payload,
-    });
-    // no-cors devuelve una respuesta opaca; solo se confirma que el navegador
-    // pudo iniciar la solicitud, no que Apps Script haya guardado los datos.
-    return { success: true, message: 'Solicitud enviada.' };
-  } catch (error) {
-    console.error('Error al iniciar el envío del formulario:', error);
-    throw new Error('No se pudo iniciar el envío. Revisa tu conexión e inténtalo de nuevo.');
+  if (typeof document === 'undefined') {
+    throw new Error('El formulario solo se puede enviar desde la aplicación.');
   }
+
+  const iframeName = `lead-submit-${Math.random().toString(36).slice(2)}`;
+  const iframe = document.createElement('iframe');
+  iframe.name = iframeName;
+  iframe.title = 'Envío del formulario';
+  iframe.tabIndex = -1;
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.display = 'none';
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = endpoint;
+  form.target = iframeName;
+  form.style.display = 'none';
+
+  for (const [name, value] of payload.entries()) {
+    const field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = name;
+    field.value = value;
+    form.appendChild(field);
+  }
+
+  document.body.append(iframe, form);
+  form.submit();
+  window.setTimeout(() => {
+    form.remove();
+    iframe.remove();
+  }, 15000);
+
+  // El navegador no permite leer la respuesta de Google Apps Script en otro origen.
+  return { success: true, message: 'Solicitud iniciada; la recepción no se puede confirmar desde el navegador.' };
 }

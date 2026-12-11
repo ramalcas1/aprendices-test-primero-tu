@@ -24,7 +24,7 @@ El formulario volvió temporalmente al envío anterior con Google Apps Script. L
 
 ## Envío del formulario
 
-El frontend envía los campos del lead a la URL `/exec` de Google Apps Script mediante POST URL-encoded y `no-cors`. El navegador no puede leer la respuesta opaca, así que la interfaz solo confirma que se inició la solicitud; esto no garantiza que Google Apps Script haya guardado la fila o enviado el correo/audio. Este es un retorno temporal a la modalidad anterior mientras se investiga la integración de servidor.
+El frontend envía los campos del lead, incluido el enlace a la ilustración de su estación, a la URL `/exec` de Google Apps Script mediante un formulario HTML nativo dirigido a un iframe oculto. La interfaz confirma que la solicitud se inició; como el navegador no puede leer la respuesta de otro origen, esto no garantiza que Google Apps Script haya guardado la fila o enviado el correo/audio. Este es un retorno temporal a la modalidad anterior mientras se investiga la integración de servidor.
 
 ## Seguridad
 

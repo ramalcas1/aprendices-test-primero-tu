@@ -322,7 +322,7 @@ export default function ResultScreen() {
         setEnviado(true);
         setEnviando(false);
         setErrorEnvio(null);
-        toast.success('Tu formulario se envió.');
+        toast.success('Tu solicitud se inició; la recepción no se puede confirmar desde el navegador.');
       })
       .catch((error: unknown) => {
         console.error('Error real al enviar el formulario:', error);
@@ -418,7 +418,7 @@ export default function ResultScreen() {
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
             <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Te hemos registrado.</p>
             <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              Confirmamos el envío de tus datos y el resultado de tu estación: {estacion.titulo}. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
+              Iniciamos el envío de tus datos y del resultado de {estacion.titulo}. La solicitud se envió a través del formulario de la app. Revisa tu correo y la carpeta de spam. Tu oferta está justo aquí abajo.
             </p>
             {estacion.imagen ? (
               <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E4D8C2] dark:border-[#3D3428]">
