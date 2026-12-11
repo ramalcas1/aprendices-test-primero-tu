@@ -402,7 +402,7 @@ export default function ResultScreen() {
               Registra tu resultado
             </h2>
             <p className={`mt-2 text-base leading-relaxed ${MUTED}`}>
-              Guardaremos en Google Sheets tu nombre, correo y estación; WhatsApp es opcional. No enviaremos audios.
+              Registraremos tu nombre, correo y estación en Google Sheets. WhatsApp es opcional.
             </p>
             <label htmlFor="lead-nombre" className="mt-5 block text-sm font-semibold">
               Nombre

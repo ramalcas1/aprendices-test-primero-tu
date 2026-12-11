@@ -15,6 +15,8 @@ interface State {
  * mostramos un mensaje claro y un botón para reintentar, sin pantalla en blanco.
  */
 export default class ErrorBoundary extends React.Component<Props, State> {
+  declare readonly props: Readonly<Props>;
+  declare state: State;
   state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
