@@ -8,8 +8,8 @@ export interface LeadInput {
   station: string;
   /** Nombre de la estación tal como lo ve la persona. */
   stationName?: string;
-  /** Texto del resultado mostrado en pantalla. */
-  diagnosis?: string;
+  /** Texto fijo que identifica el test. */
+  test?: string;
   /** Reto de hoy de la estación. */
   reto?: string;
   /** WhatsApp que dejó la persona, si quiso compartirlo. */
@@ -21,26 +21,19 @@ export interface LeadInput {
 
 /** Envía el lead; no-cors impide leer una respuesta de Apps Script. */
 export async function submitLead(input: LeadInput): Promise<void> {
-  const payload = {
+  const payload = new URLSearchParams({
     nombre: input.name,
     email: input.email,
     whatsapp: input.whatsapp ?? '',
-    test: input.diagnosis ?? '',
-    estacion: input.station,
+    test: input.test ?? 'Primero Tú',
+    estacion: String(input.station),
     estacionNombre: input.stationName ?? input.station,
-    audioUrl: '',
-  };
+  });
 
-  // En no-cors la respuesta es opaca; no se puede verificar si Apps Script guardó la fila.
-  // La confirmación de la interfaz indica que el navegador inició el intento de envío.
-  try {
-    void fetch(APPS_SCRIPT_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    }).catch(() => undefined);
-  } catch {
-    // Algunos navegadores pueden lanzar sincrónicamente: no mostrar como error CORS.
-  }
+  // En no-cors la respuesta es opaca; esperamos a que termine la solicitud del navegador.
+  await fetch(APPS_SCRIPT_ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: payload,
+  });
 }

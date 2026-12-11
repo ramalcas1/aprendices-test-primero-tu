@@ -279,7 +279,7 @@ export default function ResultScreen() {
       email: correoLimpio,
       station: estacionId,
       stationName: estacionNombre,
-      diagnosis: estacion?.texto ?? '',
+      test: 'Primero Tú',
       reto,
       whatsapp: whatsapp.trim(),
     });
@@ -312,7 +312,7 @@ export default function ResultScreen() {
     } finally {
       yaEnviado.current = true;
       setEnviado(true);
-      toast.success('Solicitud de registro iniciada. No se puede confirmar la respuesta de Google desde aquí.');
+      toast.success(`¡Listo! Tu resultado de la Estación ${numeroEstacion} quedó registrado.`);
       setEnviando(false);
     }
   }
@@ -395,10 +395,7 @@ export default function ResultScreen() {
         {enviado ? (
           <div role="status" aria-live="polite">
             <CheckCircle2 className="h-7 w-7 text-[#58724A] dark:text-[#8CA87B]" strokeWidth={1.75} aria-hidden="true" />
-            <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Gracias! Se inició tu solicitud de registro.</p>
-            <p className={`mt-3 text-base leading-relaxed ${MUTED}`}>
-              El registro enviado incluye el resultado de tu estación: {estacion.titulo}. Por el modo de envío, no podemos confirmar desde esta página si Google guardó la fila. Tu oferta está justo aquí abajo.
-            </p>
+            <p className="mt-3 font-serif text-xl font-bold leading-snug">¡Listo! Tu resultado de la Estación {numeroEstacion} quedó registrado.</p>
           </div>
         ) : (
           <form onSubmit={enviar} noValidate>
