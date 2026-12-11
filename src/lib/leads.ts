@@ -21,20 +21,17 @@ export interface LeadInput {
 
 /** Envía el lead; no-cors impide leer una respuesta de Apps Script. */
 export async function submitLead(input: LeadInput): Promise<void> {
-  const payload = new URLSearchParams({
-    nombre: input.name,
-    email: input.email,
-    whatsapp: input.whatsapp ?? '',
-    test: 'Primero Tú',
-    estacion: String(input.station),
-    estacionNombre: input.stationName ?? input.station,
-    reto: input.reto ?? '',
-  });
-
-  // En no-cors la respuesta es opaca; esperamos a que termine la solicitud del navegador.
   await fetch(APPS_SCRIPT_ENDPOINT, {
     method: 'POST',
     mode: 'no-cors',
-    body: payload,
+    body: new URLSearchParams({
+      nombre: input.name,
+      email: input.email,
+      whatsapp: input.whatsapp ?? '',
+      test: 'Primero Tú',
+      estacion: String(input.station),
+      estacionNombre: input.stationName || '',
+      reto: input.reto || '',
+    }),
   });
 }

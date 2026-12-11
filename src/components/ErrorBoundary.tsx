@@ -19,6 +19,10 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   declare state: State;
   state: State = { hasError: false };
 
+  private setState(next: State): void {
+    this.state = next;
+  }
+
   static getDerivedStateFromError(): State {
     return { hasError: true };
   }
