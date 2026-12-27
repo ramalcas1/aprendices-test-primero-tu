@@ -74,7 +74,7 @@ export default function WelcomeScreen() {
         >
           {/* Marca */}
           <header className="flex items-center justify-between gap-3">
-            <p className="font-[Georgia,'Times_New_Roman',serif] text-[13px] font-semibold tracking-[0.18em] text-[#A97E29] uppercase dark:text-[#D9B25F]">
+            <p className="font-[Georgia,'Times_New_Roman',serif] text-[13px] font-semibold tracking-[0.18em] text-[#795611] uppercase dark:text-[#D9B25F]">
               Aprendices · Primero Tú
             </p>
           </header>
@@ -148,7 +148,7 @@ export default function WelcomeScreen() {
           </section>
 
           {/* Frase ancla */}
-          <p className="px-2 text-center font-[Georgia,'Times_New_Roman',serif] text-[18px] leading-[1.4] font-bold text-[#B2572B] italic dark:text-[#D98A5F]">
+          <p className="px-2 text-center font-[Georgia,'Times_New_Roman',serif] text-[18px] leading-[1.4] font-bold text-[#A04720] italic dark:text-[#D98A5F]">
             No vienes a ser perfecto. Vienes a ser aprendiz.
           </p>
         </motion.div>

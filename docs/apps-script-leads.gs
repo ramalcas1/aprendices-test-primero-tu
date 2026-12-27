@@ -1,6 +1,7 @@
 /**
  * Integración anterior de leads de «Aprendices · Primero Tú» (Google Apps Script).
- * La miniapp actual envía leads a Web3Forms; este archivo se conserva como referencia histórica.
+ * La miniapp envía los leads a este Web App: cada envío del formulario final llega aquí
+ * con nombre, correo, whatsapp, estacion, test, reto y fecha.
  *
  * Este código NO se ejecuta desde la miniapp: se pega en el editor de Apps Script
  * vinculado a tu hoja de cálculo de leads. La miniapp solo le envía los datos por POST

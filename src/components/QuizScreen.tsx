@@ -443,7 +443,7 @@ export default function QuizScreen() {
           <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#6B5D4C] dark:text-[#C9BCA6]">
             APRENDICES · Primero Tú
           </p>
-          <p className="font-[Georgia,'Times New Roman',serif] text-[12px] italic text-[#A97E29] dark:text-[#DCC17C]">
+          <p className="font-[Georgia,'Times New Roman',serif] text-[12px] italic text-[#795611] dark:text-[#DCC17C]">
             Test Primero Tú
           </p>
         </header>
@@ -453,7 +453,7 @@ export default function QuizScreen() {
             <p aria-live="polite" className="text-[16px] font-semibold">
               Pregunta {step + 1} de {QUESTIONS.length} · {question.tema}
             </p>
-            <span className="shrink-0 text-[14px] font-semibold text-[#A97E29] dark:text-[#DCC17C]">
+            <span className="shrink-0 text-[14px] font-semibold text-[#795611] dark:text-[#DCC17C]">
               {percent}%
             </span>
           </div>

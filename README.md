@@ -31,14 +31,14 @@ Todas las rutas son públicas: no hay inicio de sesión.
 - `/src/components/ResultScreen.tsx` — calcula la categoría ganadora (desempate: la primera categoría en alcanzar el máximo) y muestra, en este orden: el resultado de la estación (11 en total, cada una con su frase ancla cuando la tiene), el reto de hoy tomado del audiolibro, el formulario de correo (nombre, correo, WhatsApp opcional y consentimiento obligatorio, con enlace a la Política de Privacidad) con el pie de identificación de la empresa (tuobog-Aprendices · tuobog@gmail.com) y, al final, la tarjeta oscura de oferta con el botón a Hotmart.
 - `/src/components/PrivacyScreen.tsx` — Política de Privacidad: qué datos se recogen, para qué se usan, con quién se comparten y cómo darse de baja.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
-- `/docs/apps-script-leads.gs` — integración anterior de Google Apps Script, conservada como referencia; no la usa el flujo actual de leads.
-- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, estación, resultado del test, reto y WhatsApp a Web3Forms y solo confirma en la app cuando el servidor responde `success: true`.
+- `/docs/apps-script-leads.gs` — script de Google Apps Script que se pega en la hoja de leads; es el destino del envío. Su URL `/exec` vive en `/src/lib/leads.ts`.
+- `/src/lib/leads.ts` — registro del lead: envía nombre, correo, WhatsApp opcional, estación, nombre de la estación, reto y fecha/hora al Web App de Apps Script con un POST form-encoded y `mode: 'no-cors'`.
 - `/src/lib/theme.ts` — tema claro/oscuro (sigue al sistema por defecto).
 ## Leads en Google Sheets (Apps Script)
 
-Cada envío válido del formulario final hace un POST JSON a `https://api.web3forms.com/submit` con nombre, correo, estación asignada, identificador de estación, resultado del test, reto y WhatsApp opcional. La app solo muestra la confirmación cuando Web3Forms responde con `success: true`; si la respuesta indica error o no se puede leer, conserva los datos del formulario y permite reintentar.
+Cada envío válido del formulario final hace un POST form-encoded a la URL `/exec` del Web App de Apps Script con nombre, correo, WhatsApp opcional, número de estación, nombre de la estación, reto y fecha/hora del envío. Como el Web App no responde cabeceras CORS, el envío usa `mode: 'no-cors'`: el navegador no puede leer la respuesta, así que la confirmación en pantalla significa que la solicitud salió, no que Google haya registrado la fila o enviado el correo.
 
-El asunto configurado es `Nuevo lead y resultado del Test - Primero Tú`. La clave pública de acceso de Web3Forms se configura en `/src/lib/leads.ts`. Esta integración reemplaza el envío activo a Google Apps Script.
+El formulario siempre avanza hacia la oferta, aunque el envío falle: un error de red no bloquea ni el resultado ni la experiencia. La fila que se espera en la hoja es `nombre`, `correo`, `estacion`, `test`, `reto`, `whatsapp`, `fecha`.
 
 ## Configuración Hotmart
 
