@@ -50,10 +50,9 @@ export async function submitLead(input: LeadInput): Promise<void> {
       body: cuerpo,
     });
   } catch (error) {
-    // Algunos navegadores o redes bloquean el fetch hacia script.google.com.
-    // En ese caso reintentamos una sola vez con un formulario nativo en un iframe oculto,
-    // que no depende de fetch ni de CORS.
-    console.warn('El fetch hacia Apps Script falló; se reintenta con un formulario nativo.', error);
+    // Un error de fetch no prueba que Apps Script haya recibido el lead. Reintentamos por
+    // formulario nativo, que envía el mismo POST form-encoded sin depender de fetch/CORS.
+    console.warn('No se pudo completar el envío con fetch; se intenta mediante formulario.', error);
     enviarConFormulario(cuerpo);
   }
 }
