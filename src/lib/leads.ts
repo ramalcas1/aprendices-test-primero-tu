@@ -41,9 +41,57 @@ export async function submitLead(input: LeadInput): Promise<void> {
     fecha: new Date().toISOString(),
   });
 
-  await fetch(APPS_SCRIPT_ENDPOINT, {
-    method: 'POST',
-    mode: 'no-cors',
-    body: cuerpo,
+  try {
+    await fetch(APPS_SCRIPT_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      // keepalive: la solicitud termina aunque la persona abra Hotmart o cambie de pantalla.
+      keepalive: true,
+      body: cuerpo,
+    });
+  } catch (error) {
+    // Algunos navegadores o redes bloquean el fetch hacia script.google.com.
+    // En ese caso reintentamos una sola vez con un formulario nativo en un iframe oculto,
+    // que no depende de fetch ni de CORS.
+    console.warn('El fetch hacia Apps Script falló; se reintenta con un formulario nativo.', error);
+    enviarConFormulario(cuerpo);
+  }
+}
+
+/** Respaldo: POST form-encoded con un <form> oculto cuyo destino es un iframe oculto. */
+function enviarConFormulario(cuerpo: URLSearchParams): void {
+  if (typeof document === 'undefined') return;
+  const nombreIframe = `lead-destino-${Date.now()}`;
+
+  const iframe = document.createElement('iframe');
+  iframe.name = nombreIframe;
+  iframe.title = 'Registro de resultado';
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.tabIndex = -1;
+  iframe.style.display = 'none';
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = APPS_SCRIPT_ENDPOINT;
+  form.target = nombreIframe;
+  form.acceptCharset = 'UTF-8';
+  form.style.display = 'none';
+
+  cuerpo.forEach((valor, clave) => {
+    const campo = document.createElement('input');
+    campo.type = 'hidden';
+    campo.name = clave;
+    campo.value = valor;
+    form.appendChild(campo);
   });
+
+  document.body.appendChild(iframe);
+  document.body.appendChild(form);
+  form.submit();
+
+  // Se limpia tras darle tiempo a la solicitud de salir.
+  window.setTimeout(() => {
+    form.remove();
+    iframe.remove();
+  }, 15000);
 }

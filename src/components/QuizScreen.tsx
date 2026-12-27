@@ -453,7 +453,7 @@ export default function QuizScreen() {
             <p aria-live="polite" className="text-[16px] font-semibold">
               Pregunta {step + 1} de {QUESTIONS.length} · {question.tema}
             </p>
-            <span className="shrink-0 text-[14px] font-semibold text-[#795611] dark:text-[#DCC17C]">
+            <span className="shrink-0 text-[14px] font-semibold text-[#6B4B0D] dark:text-[#DCC17C]">
               {percent}%
             </span>
           </div>
@@ -475,7 +475,7 @@ export default function QuizScreen() {
           </div>
           <div className="flex justify-between text-[12px] font-semibold text-[#6B5D4C] dark:text-[#C9BCA6]" aria-label="Etapas del progreso">
             {progressMarks.map((mark) => (
-              <span key={mark} className={mark <= percent ? 'text-[#A97E29] dark:text-[#DCC17C]' : undefined}>
+              <span key={mark} className={mark <= percent ? 'text-[#6B4B0D] dark:text-[#DCC17C]' : undefined}>
                 {mark}%
               </span>
             ))}
