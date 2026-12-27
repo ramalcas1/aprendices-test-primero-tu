@@ -1,5 +1,5 @@
 /**
- * Integración anterior de leads de «Aprendices · Primero Tú» (Google Apps Script).
+ * Integración de leads de «Aprendices · Primero Tú» (Google Apps Script).
  * La miniapp envía los leads a este Web App: cada envío del formulario final llega aquí
  * con nombre, correo, whatsapp, estacion, test, reto y fecha.
  *
@@ -9,8 +9,7 @@
  *
  * Qué hace:
  *   1. Agrega una fila a la hoja con el lead y su estación.
- *   2. Envía a la persona un correo con su estación, el reto de hoy y el enlace
- *      individual al audio de esa estación (un enlace distinto por estación).
+ *   2. Omite registros repetidos cuando el correo ya aparece en la columna «correo».
  *
  * Cómo dejarlo funcionando:
  *   1. Abre la hoja de leads → Extensiones → Apps Script y pega este archivo completo.
@@ -20,6 +19,7 @@
  *      Conserva la URL /exec que ya usa la miniapp; evita crear otra implementación con URL distinta.
  *      · Ejecutar como: yo
  *      · Quién tiene acceso: cualquier persona
+ *   4. El filtro de duplicados empieza a funcionar una vez que esta versión esté publicada.
  */
 
 // Enlace individual del audio de cada estación: la clave es el número (1 a 11)
@@ -118,18 +118,47 @@ function enviarCorreo(nombre, correo, estacion, reto) {
   });
 }
 
+/** Normaliza el correo para evitar duplicados por mayúsculas o espacios. */
+function normalizarCorreo(correo) {
+  return String(correo || '').trim().toLowerCase();
+}
+
+/** Busca el correo en la columna B (encabezado en la fila 1). */
+function correoYaRegistrado(hoja, correoNormalizado) {
+  var ultimaFila = hoja.getLastRow();
+  if (ultimaFila < 2) return false;
+  var correos = hoja.getRange(2, 2, ultimaFila - 1, 1).getDisplayValues();
+  for (var i = 0; i < correos.length; i++) {
+    if (normalizarCorreo(correos[i][0]) === correoNormalizado) return true;
+  }
+  return false;
+}
+
 /** Recibe el envío del formulario de la miniapp. */
 function doPost(e) {
   var datos = (e && e.parameter) || {};
   var nombre = (datos.nombre || '').toString().trim();
-  var correo = (datos.correo || '').toString().trim();
+  var correo = (datos.correo || datos.email || '').toString().trim();
+  var correoNormalizado = normalizarCorreo(correo);
   var estacion = (datos.estacion || '').toString().trim();
   var test = (datos.test || datos.diagnostico || '').toString();
   var reto = (datos.reto || '').toString();
   var whatsapp = (datos.whatsapp || '').toString();
 
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  hoja.appendRow([nombre, correo, estacion, test, reto, whatsapp, new Date()]);
+  var bloqueo = LockService.getScriptLock();
+  bloqueo.waitLock(10000);
+  try {
+    if (correoNormalizado && correoYaRegistrado(hoja, correoNormalizado)) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, duplicate: true })).setMimeType(
+        ContentService.MimeType.JSON,
+      );
+    }
+
+    hoja.appendRow([nombre, correo, estacion, test, reto, whatsapp, new Date()]);
+  } finally {
+    bloqueo.releaseLock();
+  }
 
   // El correo es un extra: si falla, el lead ya quedó guardado y no se interrumpe nada.
   if (correo) {

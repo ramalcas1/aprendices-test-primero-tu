@@ -30,8 +30,8 @@ export async function submitLead(input: LeadInput): Promise<void> {
   const cuerpo = new URLSearchParams({
     nombre: input.name,
     // La hoja de cálculo lee la columna «correo»; «email» se mantiene por compatibilidad.
-    correo: input.email,
-    email: input.email,
+    correo: input.email.trim(),
+    email: input.email.trim(),
     whatsapp: input.whatsapp ?? '',
     test: 'Primero Tú',
     estacion: String(input.station),
