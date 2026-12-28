@@ -21,7 +21,7 @@ Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads s
 | `/privacidad` | Política de Privacidad (texto genérico de la marca) |
 | `*` | "No encontramos lo que buscas" |
 
-Todas las rutas son públicas: no hay inicio de sesión.
+Todas las rutas son públicas: no hay inicio de sesión, ninguna ruta es privada y no existe un panel `/admin`. Los leads se consultan en la hoja de Google Sheets «Leads Aprendices».
 
 ## Estructura
 

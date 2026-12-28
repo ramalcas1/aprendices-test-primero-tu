@@ -1,4 +1,12 @@
-// Rutas de la app, generadas por Cosmos a partir del plan. Cada pantalla vive en su propio archivo.
+// Rutas de la app. Cada pantalla vive en su propio archivo.
+// TODAS las rutas son públicas, sin inicio de sesión ni guardas de sesión:
+//   /                     -> bienvenida
+//   /quiz                 -> test de preguntas
+//   /resultado/:perfil    -> resultado, formulario de lead y oferta
+//   /ventas               -> página de ventas
+//   /privacidad           -> política de privacidad
+//   *                     -> "No encontramos lo que buscas"
+// No hay rutas privadas ni panel /admin: los leads se consultan en Google Sheets.
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import WelcomeScreen from './components/WelcomeScreen';
