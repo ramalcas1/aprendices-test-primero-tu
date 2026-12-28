@@ -40,6 +40,14 @@ Cada envío válido del formulario final hace un POST form-encoded a la URL `/ex
 
 El formulario siempre avanza hacia la oferta, aunque el envío falle: un error de red no bloquea ni el resultado ni la experiencia. La fila que se espera en la hoja es `nombre`, `correo`, `estacion`, `test`, `reto`, `whatsapp`, `fecha`.
 
+## Función `lead-proxy` (Supabase)
+
+`/supabase/functions/lead-proxy/index.ts` recibe el lead desde el navegador y lo reenvía, de servidor a servidor, a la URL `/exec` de Apps Script (form-encoded). Así el sitio publicado solo habla con Supabase y no choca con la política de seguridad de contenido. Valida el cuerpo con zod, rechaza cuerpos de más de 8 KB (413 `too_large`) y espera como máximo 20 s a Apps Script.
+
+- Despliegue: se publica con la verificación JWT desactivada (`verifyJwt: false`), porque es un formulario público y la clave pública `sb_publishable_…` no es un JWT. La defensa son la validación, el tope de tamaño y los límites de cada campo.
+- No guarda nada en la base de datos ni usa secretos.
+- Apps Script debe estar publicado con «Quién tiene acceso: Cualquier persona» y con la versión de `/docs/apps-script-leads.gs` que lee `e.parameter`; si no, la función responde 502.
+
 ## Configuración Hotmart
 
 El enlace de compra vive en la constante `ENLACE_HOTMART` de `/src/components/ResultScreen.tsx` y apunta al checkout real del producto: `https://pay.hotmart.com/F108620230F`. Para cambiarlo, usa la URL que da Hotmart (Hotmart → Producto → Enlaces de venta); no construyas la URL a mano.

@@ -12,6 +12,9 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+// Tamaño máximo del cuerpo de la petición (8 KB).
+const MAX_BODY_BYTES = 8 * 1024;
+
 const LeadSchema = z.object({
   nombre: z.string().trim().min(1).max(200),
   correo: z.string().trim().email().max(320),
@@ -33,9 +36,24 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
+  // Tope de tamaño: se lee el cuerpo como texto y se rechaza si supera ~8 KB.
+  const declaredLength = Number(req.headers.get('content-length') ?? '0');
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return json({ error: 'too_large' }, 413);
+  }
+  let text: string;
+  try {
+    text = await req.text();
+  } catch {
+    return json({ error: 'invalid_json' }, 400);
+  }
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
+    return json({ error: 'too_large' }, 413);
+  }
+
   let raw: unknown;
   try {
-    raw = await req.json();
+    raw = JSON.parse(text);
   } catch {
     return json({ error: 'invalid_json' }, 400);
   }
