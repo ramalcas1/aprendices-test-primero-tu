@@ -12,16 +12,16 @@ Sin backend propio: la app no usa Supabase ni ninguna base de datos. Los leads s
 
 ## Rutas
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/` | Bienvenida e inicio del test |
-| `/quiz` | Las 5 preguntas del test, una por pantalla |
-| `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead |
-| `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) |
-| `/privacidad` | Política de Privacidad (texto genérico de la marca) |
-| `*` | "No encontramos lo que buscas" |
+| Ruta | Pantalla | Acceso |
+| --- | --- | --- |
+| `/` | Bienvenida e inicio del test | Pública |
+| `/quiz` | Las 5 preguntas del test, una por pantalla | Pública |
+| `/resultado/:perfil` | Resultado personalizado + oferta + formulario de lead | Pública |
+| `/ventas` | Página de ventas (mismo resultado, con la Estación 10 por defecto) | Pública |
+| `/privacidad` | Política de Privacidad (texto genérico de la marca) | Pública |
+| `*` | "No encontramos lo que buscas" | Pública |
 
-Todas las rutas son públicas: no hay inicio de sesión, ninguna ruta es privada y no existe un panel `/admin`. Los leads se consultan en la hoja de Google Sheets «Leads Aprendices».
+No hay rutas privadas. Todas las rutas son públicas: no hay inicio de sesión, ninguna ruta es privada y no existe un panel `/admin`. Los leads se consultan en la hoja de Google Sheets «Leads Aprendices».
 
 ## Estructura
 
