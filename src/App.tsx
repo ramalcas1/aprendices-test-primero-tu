@@ -1,12 +1,12 @@
 // Rutas de la app. Cada pantalla vive en su propio archivo.
-// TODAS las rutas son públicas, sin inicio de sesión ni guardas de sesión:
+// Rutas del test, abiertas a todos los visitantes:
 //   /                     -> bienvenida
 //   /quiz                 -> test de preguntas
 //   /resultado/:perfil    -> resultado, formulario de lead y oferta
 //   /ventas               -> página de ventas
 //   /privacidad           -> política de privacidad
 //   *                     -> "No encontramos lo que buscas"
-// No hay rutas privadas ni panel /admin: los leads se consultan en Google Sheets.
+// Los leads se consultan en Google Sheets.
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -40,7 +40,7 @@ function NotFound() {
 
 /**
  * Recorrido público del lead magnet: bienvenida → 5 preguntas → resultado.
- * No hay inicio de sesión: cualquier padre o madre puede hacer el test.
+ * Cualquier padre o madre puede hacer el test.
  * Todo el contenido va dentro de una barrera de error.
  */
 export default function App() {
