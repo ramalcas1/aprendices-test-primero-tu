@@ -34,11 +34,17 @@ export async function submitLead(input: LeadInput): Promise<void> {
     fecha: new Date().toISOString(),
   };
 
-  await fetch(APPS_SCRIPT_ENDPOINT, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload),
-    keepalive: true,
-  });
+  console.log('Enviando lead a Apps Script:', payload);
+  try {
+    await fetch(APPS_SCRIPT_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    });
+  } catch (error) {
+    console.error('Error enviando lead:', error);
+    throw error;
+  }
 }

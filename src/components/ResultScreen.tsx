@@ -307,7 +307,8 @@ export default function ResultScreen() {
     setEnviando(true);
     try {
       await enviarDatos(nombre.trim(), correo.trim().toLowerCase());
-    } catch {
+    } catch (error) {
+      console.error('Error enviando lead:', error);
       // La solicitud es de mejor esfuerzo: nunca bloqueamos el resultado ni mostramos un error rojo.
     } finally {
       yaEnviado.current = true;
